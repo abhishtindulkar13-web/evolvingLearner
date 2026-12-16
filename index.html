@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#14110f" />
+  <meta name="theme-color" content="#120f0d" />
   <title>evolvingLearner</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
@@ -464,7 +464,7 @@
     <h1 id="appTitle">evolvingLearner</h1>
     <div class="controls-bar">
       <label>
-        CIRCADIAN
+        <span id="lblCircadian">CIRCADIAN</span>
         <select id="circadianSelect">
           <option value="auto">AUTO</option>
           <option value="day">DAY</option>
@@ -472,7 +472,7 @@
         </select>
       </label>
       <label>
-        MODE
+        <span id="lblMode">MODE</span>
         <select id="modeSelect">
           <option value="standard">STANDARD</option>
           <option value="kids">KIDS TAP</option>
@@ -480,19 +480,22 @@
         </select>
       </label>
       <label>
-        LANG
+        <span id="lblLang">LANG</span>
         <select id="langSelect">
           <option value="auto">AUTO</option>
           <option value="en">EN</option>
-          <option value="de">DE</option>
-          <option value="zh">ZH</option>
-          <option value="hi">HI</option>
+          <option value="es">ES</option>
+          <option value="fr">FR</option>
           <option value="ar">AR</option>
+          <option value="pt">PT</option>
+          <option value="ru">RU</option>
+          <option value="zh">ZH</option>
+          <option value="de">DE</option>
         </select>
       </label>
       <div class="hud">
-        <span>DUE <strong id="hudDue">0</strong></span>
-        <span>ACC <strong id="hudAcc">100%</strong></span>
+        <span><span id="lblDue">DUE</span> <strong id="hudDue">0</strong></span>
+        <span><span id="lblAcc">ACC</span> <strong id="hudAcc">100%</strong></span>
       </div>
     </div>
   </header>
@@ -517,7 +520,7 @@
       </div>
 
       <div id="editCardBox" class="drawer" style="display:none;">
-        <div class="section-title">Edit Current Card</div>
+        <div class="section-title" id="editCardTitle">Edit Current Card</div>
         <input type="text" id="editFront" dir="auto" placeholder="Question / Prompt..." />
         <input type="text" id="editBack" class="field-gap" dir="auto" placeholder="Answer..." />
         <input type="text" id="editTags" class="field-gap" dir="auto" placeholder="Tags (comma-separated)..." />
@@ -551,7 +554,7 @@
 
       <div class="btn-row">
         <label class="file-btn">
-          + Pic / GIF
+          <span id="lblAddMedia">+ Pic / GIF</span>
           <input type="file" id="newMediaUpload" accept="image/*" hidden />
         </label>
         <button id="toggleNewDiagramBtn">+ Diagram (SVG)</button>
@@ -561,7 +564,7 @@
       <div id="newMediaPreview" class="status-note"></div>
 
       <div id="newDiagramBox" class="drawer" style="display:none;">
-        <div class="section-title">Diagram SVG Markup for New Card</div>
+        <div class="section-title" id="diagramBoxTitle">Diagram SVG Markup for New Card</div>
         <textarea id="newSvgInput" rows="3" placeholder='<svg viewBox="0 0 200 80"><rect x="10" y="15" width="75" height="45" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><text x="47" y="42" fill="currentColor" font-size="11" text-anchor="middle">Part A</text><line x1="85" y1="37" x2="115" y2="37" stroke="currentColor" stroke-width="2"/><rect x="115" y="15" width="75" height="45" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><text x="152" y="42" fill="currentColor" font-size="11" text-anchor="middle">Part B</text></svg>'></textarea>
       </div>
 
@@ -578,10 +581,10 @@
 
       <!-- DELETE AUTO-GENERATED TOPIC CARDS OR DELETE A DECK -->
       <div class="drawer">
-        <div class="section-title">Delete Auto-Created Cards or Deck</div>
+        <div class="section-title" id="cleanupTitle">Delete Auto-Created Cards or Deck</div>
         <div class="manage-grid">
           <div class="manage-box">
-            <label for="autoTopicSelect">AUTO-CREATED TOPIC</label>
+            <label for="autoTopicSelect" id="lblAutoTopic">AUTO-CREATED TOPIC</label>
             <select id="autoTopicSelect">
               <option value="">No auto-created topics</option>
             </select>
@@ -589,7 +592,7 @@
           </div>
 
           <div class="manage-box">
-            <label for="deckSelect">DECK / TAG</label>
+            <label for="deckSelect" id="lblDeck">DECK / TAG</label>
             <select id="deckSelect">
               <option value="__ALL__">ALL CARDS (EMPTY DECK)</option>
             </select>
@@ -608,7 +611,7 @@
         <div class="btn-row">
           <button id="exportBtn">Export JSON</button>
           <label class="file-btn">
-            Import JSON
+            <span id="lblImportJson">Import JSON</span>
             <input type="file" id="importFile" accept=".json,application/json" hidden />
           </label>
           <button id="resetBtn">Reset Deck</button>
@@ -625,65 +628,420 @@
     const UI_STRINGS = {
       en: {
         title: "evolvingLearner",
+        circadian: "CIRCADIAN",
+        mode: "MODE",
+        lang: "LANG",
+        due: "DUE",
+        acc: "ACC",
         placeholder: "Type your answer & press Enter...",
         check: "Check",
         reveal: "Show Answer",
+        edit: "Edit",
+        deleteCard: "Delete Card",
+        editCardTitle: "Edit Current Card",
+        editFrontPh: "Question / Prompt...",
+        editBackPh: "Answer...",
+        editTagsPh: "Tags (comma-separated)...",
+        saveChanges: "Save Changes",
+        cancel: "Cancel",
         again: "1 · Again",
         hard: "2 · Hard",
         good: "3 · Good",
         easy: "4 · Easy",
+        kidsRetry: "Practice Again",
+        kidsGotIt: "Got It!",
+        newCardTitle: "New Card (+ Pic / GIF / Diagram)",
+        newFrontPh: "Front / Question...",
+        newBackPh: "Back / Answer...",
+        newTagsPh: "Tags (comma-separated, optional)...",
+        addMedia: "+ Pic / GIF",
+        toggleDiagram: "+ Diagram (SVG)",
+        addCard: "Add Card",
+        diagramBoxTitle: "Diagram SVG Markup for New Card",
+        textCardsTitle: "Text-to-Card Maker (Paste Lecture / Textbook Text)",
+        textDeckTagPh: "Optional topic/deck tag...",
+        notePlaceholder: "Paste paragraphs, definitions, or bullet notes (e.g. 'Term: Definition', 'X leads to Y')...",
+        genTextCards: "Generate Exam Cards From Text",
+        cleanupTitle: "Delete Auto-Created Cards or Deck",
+        autoTopic: "AUTO-CREATED TOPIC",
+        noAutoTopics: "No auto-created topics",
+        deleteTopicCards: "Delete Topic Cards",
+        deckLabel: "DECK / TAG",
+        allCardsPrefix: "ALL CARDS",
+        deleteDeck: "Delete Deck",
+        searchLabel: "Search & Backup",
         search: "Search cards or tags...",
-        notePlaceholder: "Paste paragraphs, definitions, or bullet notes (e.g. 'Term: Definition', 'X is characterized by...', or 'X leads to Y')..."
+        exportJson: "Export JSON",
+        importJson: "Import JSON",
+        resetDeck: "Reset Deck",
+        lapsesLabel: "Lapses",
+        emptyDeck: "No cards in this deck. Create a card, generate cards from text, or reset the starter deck below."
       },
-      de: {
+      es: {
         title: "evolvingLearner",
-        placeholder: "Antwort eingeben & Enter drücken...",
-        check: "Prüfen",
-        reveal: "Lösung zeigen",
-        again: "1 · Nochmal",
-        hard: "2 · Schwer",
-        good: "3 · Gut",
-        easy: "4 · Leicht",
-        search: "Karten oder Tags suchen...",
-        notePlaceholder: "Texte, Definitionen oder Stichpunkte einfügen..."
+        circadian: "CIRCADIANO",
+        mode: "MODO",
+        lang: "IDIOMA",
+        due: "PENDIENTES",
+        acc: "PRECISIÓN",
+        placeholder: "Escribe tu respuesta y pulsa Enter...",
+        check: "Comprobar",
+        reveal: "Mostrar respuesta",
+        edit: "Editar",
+        deleteCard: "Eliminar tarjeta",
+        editCardTitle: "Editar tarjeta actual",
+        editFrontPh: "Pregunta / Enunciado...",
+        editBackPh: "Respuesta...",
+        editTagsPh: "Etiquetas (separadas por comas)...",
+        saveChanges: "Guardar cambios",
+        cancel: "Cancelar",
+        again: "1 · Otra vez",
+        hard: "2 · Difícil",
+        good: "3 · Bien",
+        easy: "4 · Fácil",
+        kidsRetry: "Practicar de nuevo",
+        kidsGotIt: "¡Listo!",
+        newCardTitle: "Nueva tarjeta (+ Imagen / GIF / Diagrama)",
+        newFrontPh: "Anverso / Pregunta...",
+        newBackPh: "Reverso / Respuesta...",
+        newTagsPh: "Etiquetas (opcional, separadas por comas)...",
+        addMedia: "+ Imagen / GIF",
+        toggleDiagram: "+ Diagrama (SVG)",
+        addCard: "Añadir tarjeta",
+        diagramBoxTitle: "Código SVG de diagrama para la nueva tarjeta",
+        textCardsTitle: "Creador de tarjetas desde texto (Pega apuntes o libro)",
+        textDeckTagPh: "Etiqueta de tema o mazo opcional...",
+        notePlaceholder: "Pega párrafos, definiciones o notas (ej. 'Término: Definición', 'X provoca Y')...",
+        genTextCards: "Generar tarjetas de examen desde texto",
+        cleanupTitle: "Eliminar tarjetas automáticas o mazo",
+        autoTopic: "TEMA AUTOMÁTICO",
+        noAutoTopics: "Sin temas automáticos",
+        deleteTopicCards: "Eliminar tarjetas del tema",
+        deckLabel: "MAZO / ETIQUETA",
+        allCardsPrefix: "TODAS LAS TARJETAS",
+        deleteDeck: "Eliminar mazo",
+        searchLabel: "Buscar y copia de seguridad",
+        search: "Buscar tarjetas o etiquetas...",
+        exportJson: "Exportar JSON",
+        importJson: "Importar JSON",
+        resetDeck: "Reiniciar mazo",
+        lapsesLabel: "Fallos",
+        emptyDeck: "No hay tarjetas en este mazo. Crea una, genera desde texto o reinicia el mazo inicial."
       },
-      zh: {
+      fr: {
         title: "evolvingLearner",
-        placeholder: "输入答案并按回车...",
-        check: "核对",
-        reveal: "显示答案",
-        again: "1 · 重来",
-        hard: "2 · 困难",
-        good: "3 · 良好",
-        easy: "4 · 简单",
-        search: "搜索卡片或标签...",
-        notePlaceholder: "粘贴段落、定义或笔记要点..."
-      },
-      hi: {
-        title: "evolvingLearner",
-        placeholder: "उत्तर लिखें और Enter दबाएँ...",
-        check: "जाँचें",
-        reveal: "उत्तर देखें",
-        again: "1 · फिर से",
-        hard: "2 · कठिन",
-        good: "3 · अच्छा",
-        easy: "4 · आसान",
-        search: "कार्ड या टैग खोजें...",
-        notePlaceholder: "पैराग्राफ, परिभाषाएँ या नोट्स चिपकाएँ..."
+        circadian: "CIRCADIEN",
+        mode: "MODE",
+        lang: "LANGUE",
+        due: "À REVOIR",
+        acc: "PRÉCISION",
+        placeholder: "Écris ta réponse et appuie sur Entrée...",
+        check: "Vérifier",
+        reveal: "Afficher la réponse",
+        edit: "Modifier",
+        deleteCard: "Supprimer la carte",
+        editCardTitle: "Modifier la carte actuelle",
+        editFrontPh: "Question / Énoncé...",
+        editBackPh: "Réponse...",
+        editTagsPh: "Tags (séparés par des virgules)...",
+        saveChanges: "Enregistrer",
+        cancel: "Annuler",
+        again: "1 · À revoir",
+        hard: "2 · Difficile",
+        good: "3 · Bien",
+        easy: "4 · Facile",
+        kidsRetry: "Réessayer",
+        kidsGotIt: "Compris !",
+        newCardTitle: "Nouvelle carte (+ Image / GIF / Schéma)",
+        newFrontPh: "Recto / Question...",
+        newBackPh: "Verso / Réponse...",
+        newTagsPh: "Tags (optionnel, séparés par des virgules)...",
+        addMedia: "+ Image / GIF",
+        toggleDiagram: "+ Schéma (SVG)",
+        addCard: "Ajouter la carte",
+        diagramBoxTitle: "Balisage SVG du schéma pour la nouvelle carte",
+        textCardsTitle: "Créateur de cartes depuis texte (Coller cours ou notes)",
+        textDeckTagPh: "Tag de thème ou paquet optionnel...",
+        notePlaceholder: "Collez des paragraphes, définitions ou notes (ex. 'Terme : Définition')...",
+        genTextCards: "Générer des cartes d'examen depuis le texte",
+        cleanupTitle: "Supprimer des cartes automatiques ou un paquet",
+        autoTopic: "THÈME AUTOMATIQUE",
+        noAutoTopics: "Aucun thème automatique",
+        deleteTopicCards: "Supprimer les cartes du thème",
+        deckLabel: "PAQUET / TAG",
+        allCardsPrefix: "TOUTES LES CARTES",
+        deleteDeck: "Supprimer le paquet",
+        searchLabel: "Recherche et sauvegarde",
+        search: "Rechercher des cartes ou tags...",
+        exportJson: "Exporter JSON",
+        importJson: "Importer JSON",
+        resetDeck: "Réinitialiser le paquet",
+        lapsesLabel: "Erreurs",
+        emptyDeck: "Aucune carte dans ce paquet. Créez une carte, générez-en depuis du texte ou réinitialisez le paquet."
       },
       ar: {
         title: "evolvingLearner",
+        circadian: "النهار/الليل",
+        mode: "الوضع",
+        lang: "اللغة",
+        due: "مستحق",
+        acc: "الدقة",
         placeholder: "اكتب الإجابة واضغط Enter...",
         check: "تحقق",
         reveal: "إظهار الإجابة",
+        edit: "تعديل",
+        deleteCard: "حذف البطاقة",
+        editCardTitle: "تعديل البطاقة الحالية",
+        editFrontPh: "السؤال / النص...",
+        editBackPh: "الإجابة...",
+        editTagsPh: "الوسوم (مفصولة بفاصلة)...",
+        saveChanges: "حفظ التعديلات",
+        cancel: "إلغاء",
         again: "1 · مرة أخرى",
         hard: "2 · صعب",
         good: "3 · جيد",
         easy: "4 · سهل",
+        kidsRetry: "تدرّب مجدداً",
+        kidsGotIt: "فهمتها!",
+        newCardTitle: "بطاقة جديدة (+ صورة / GIF / مخطط)",
+        newFrontPh: "الوجه الأمامي / السؤال...",
+        newBackPh: "الوجه الخلفي / الإجابة...",
+        newTagsPh: "الوسوم (اختياري، مفصولة بفاصلة)...",
+        addMedia: "+ صورة / GIF",
+        toggleDiagram: "+ مخطط (SVG)",
+        addCard: "إضافة بطاقة",
+        diagramBoxTitle: "شفرة SVG للمخطط في البطاقة الجديدة",
+        textCardsTitle: "منشئ البطاقات من النص (الصق المحاضرات أو الملاحظات)",
+        textDeckTagPh: "وسم موضوع أو رزمة اختياري...",
+        notePlaceholder: "الصق الفقرات أو التعريفات أو الملاحظات (مثل 'المصطلح: الشرح')...",
+        genTextCards: "توليد بطاقات اختبار من النص",
+        cleanupTitle: "حذف بطاقات موضوع تلقائي أو رزمة",
+        autoTopic: "موضوع تلقائي",
+        noAutoTopics: "لا توجد مواضيع تلقائية",
+        deleteTopicCards: "حذف بطاقات الموضوع",
+        deckLabel: "الرزمة / الوسم",
+        allCardsPrefix: "كل البطاقات",
+        deleteDeck: "حذف الرزمة",
+        searchLabel: "البحث والنسخ الاحتياطي",
         search: "ابحث في البطاقات أو الوسوم...",
-        notePlaceholder: "الصق النصوص أو التعريفات أو الملاحظات..."
+        exportJson: "تصدير JSON",
+        importJson: "استيراد JSON",
+        resetDeck: "إعادة ضبط الرزمة",
+        lapsesLabel: "الأخطاء",
+        emptyDeck: "لا توجد بطاقات في هذه الرزمة. أنشئ بطاقة أو ولّد بطاقات من النص أو أعد ضبط الرزمة."
+      },
+      pt: {
+        title: "evolvingLearner",
+        circadian: "CIRCADIANO",
+        mode: "MODO",
+        lang: "IDIOMA",
+        due: "PENDENTES",
+        acc: "PRECISÃO",
+        placeholder: "Digite sua resposta e pressione Enter...",
+        check: "Verificar",
+        reveal: "Mostrar resposta",
+        edit: "Editar",
+        deleteCard: "Excluir cartão",
+        editCardTitle: "Editar cartão atual",
+        editFrontPh: "Pergunta / Enunciado...",
+        editBackPh: "Resposta...",
+        editTagsPh: "Tags (separadas por vírgula)...",
+        saveChanges: "Salvar alterações",
+        cancel: "Cancelar",
+        again: "1 · De novo",
+        hard: "2 · Difícil",
+        good: "3 · Bom",
+        easy: "4 · Fácil",
+        kidsRetry: "Praticar de novo",
+        kidsGotIt: "Entendi!",
+        newCardTitle: "Novo cartão (+ Imagem / GIF / Diagrama)",
+        newFrontPh: "Frente / Pergunta...",
+        newBackPh: "Verso / Resposta...",
+        newTagsPh: "Tags (opcional, separadas por vírgula)...",
+        addMedia: "+ Imagem / GIF",
+        toggleDiagram: "+ Diagrama (SVG)",
+        addCard: "Adicionar cartão",
+        diagramBoxTitle: "Código SVG de diagrama para o novo cartão",
+        textCardsTitle: "Gerador de cartões a partir de texto (Cole notas ou aulas)",
+        textDeckTagPh: "Tag de tópico ou baralho opcional...",
+        notePlaceholder: "Cole parágrafos, definições ou anotações (ex. 'Termo: Definição')...",
+        genTextCards: "Gerar cartões de prova a partir do texto",
+        cleanupTitle: "Excluir cartões automáticos ou baralho",
+        autoTopic: "TÓPICO AUTOMÁTICO",
+        noAutoTopics: "Sem tópicos automáticos",
+        deleteTopicCards: "Excluir cartões do tópico",
+        deckLabel: "BARALHO / TAG",
+        allCardsPrefix: "TODOS OS CARTÕES",
+        deleteDeck: "Excluir baralho",
+        searchLabel: "Busca e backup",
+        search: "Buscar cartões ou tags...",
+        exportJson: "Exportar JSON",
+        importJson: "Importar JSON",
+        resetDeck: "Redefinir baralho",
+        lapsesLabel: "Erros",
+        emptyDeck: "Não há cartões neste baralho. Crie um cartão, gere a partir de texto ou redefina o baralho."
+      },
+      ru: {
+        title: "evolvingLearner",
+        circadian: "ЦИРКАДНЫЙ",
+        mode: "РЕЖИМ",
+        lang: "ЯЗЫК",
+        due: "К ПОВТОРУ",
+        acc: "ТОЧНОСТЬ",
+        placeholder: "Введите ответ и нажмите Enter...",
+        check: "Проверить",
+        reveal: "Показать ответ",
+        edit: "Изменить",
+        deleteCard: "Удалить карточку",
+        editCardTitle: "Изменить текущую карточку",
+        editFrontPh: "Вопрос / Задание...",
+        editBackPh: "Ответ...",
+        editTagsPh: "Теги (через запятую)...",
+        saveChanges: "Сохранить",
+        cancel: "Отмена",
+        again: "1 · Снова",
+        hard: "2 · Сложно",
+        good: "3 · Хорошо",
+        easy: "4 · Легко",
+        kidsRetry: "Повторить ещё раз",
+        kidsGotIt: "Готово!",
+        newCardTitle: "Новая карточка (+ Картинка / GIF / Схема)",
+        newFrontPh: "Лицевая сторона / Вопрос...",
+        newBackPh: "Обратная сторона / Ответ...",
+        newTagsPh: "Теги (необязательно, через запятую)...",
+        addMedia: "+ Картинка / GIF",
+        toggleDiagram: "+ Схема (SVG)",
+        addCard: "Добавить карточку",
+        diagramBoxTitle: "SVG-разметка схемы для новой карточки",
+        textCardsTitle: "Генератор карточек из текста (Вставьте конспект или текст)",
+        textDeckTagPh: "Необязательный тег темы или колоды...",
+        notePlaceholder: "Вставьте абзацы, определения или тезисы (например, 'Термин: Определение')...",
+        genTextCards: "Создать карточки из текста",
+        cleanupTitle: "Удалить автокарточки или колоду",
+        autoTopic: "АВТОТЕМА",
+        noAutoTopics: "Нет автотем",
+        deleteTopicCards: "Удалить карточки темы",
+        deckLabel: "КОЛОДА / ТЕГ",
+        allCardsPrefix: "ВСЕ КАРТОЧКИ",
+        deleteDeck: "Удалить колоду",
+        searchLabel: "Поиск и резервная копия",
+        search: "Поиск по карточкам или тегам...",
+        exportJson: "Экспорт JSON",
+        importJson: "Импорт JSON",
+        resetDeck: "Сбросить колоду",
+        lapsesLabel: "Ошибки",
+        emptyDeck: "В этой колоде нет карточек. Создайте карточку, сгенерируйте из текста или сбросьте колоду."
+      },
+      zh: {
+        title: "evolvingLearner",
+        circadian: "昼夜模式",
+        mode: "模式",
+        lang: "语言",
+        due: "待复习",
+        acc: "正确率",
+        placeholder: "输入答案并按回车...",
+        check: "核对",
+        reveal: "显示答案",
+        edit: "编辑",
+        deleteCard: "删除卡片",
+        editCardTitle: "编辑当前卡片",
+        editFrontPh: "题面 / 问题...",
+        editBackPh: "答案...",
+        editTagsPh: "标签（用逗号分隔）...",
+        saveChanges: "保存修改",
+        cancel: "取消",
+        again: "1 · 重来",
+        hard: "2 · 困难",
+        good: "3 · 良好",
+        easy: "4 · 简单",
+        kidsRetry: "再练一次",
+        kidsGotIt: "掌握了！",
+        newCardTitle: "新建卡片（+ 图片 / GIF / 示意图）",
+        newFrontPh: "正面 / 问题...",
+        newBackPh: "背面 / 答案...",
+        newTagsPh: "标签（可选，逗号分隔）...",
+        addMedia: "+ 图片 / GIF",
+        toggleDiagram: "+ 示意图 (SVG)",
+        addCard: "添加卡片",
+        diagramBoxTitle: "新卡片的 SVG 示意图代码",
+        textCardsTitle: "文本制卡器（粘贴讲义 / 教材内容）",
+        textDeckTagPh: "可选主题/牌组标签...",
+        notePlaceholder: "粘贴段落、定义或笔记要点（例如“词条：释义”或“A 导致 B”）...",
+        genTextCards: "从文本生成考题卡片",
+        cleanupTitle: "删除自动生成的主题卡片或牌组",
+        autoTopic: "自动生成主题",
+        noAutoTopics: "暂无自动主题",
+        deleteTopicCards: "删除主题卡片",
+        deckLabel: "牌组 / 标签",
+        allCardsPrefix: "全部卡片",
+        deleteDeck: "删除牌组",
+        searchLabel: "搜索与备份",
+        search: "搜索卡片或标签...",
+        exportJson: "导出 JSON",
+        importJson: "导入 JSON",
+        resetDeck: "重置牌组",
+        lapsesLabel: "遗忘次数",
+        emptyDeck: "当前牌组没有卡片。你可以新建卡片、从文本生成卡片，或重置初始牌组。"
+      },
+      de: {
+        title: "evolvingLearner",
+        circadian: "TAG/NACHT",
+        mode: "MODUS",
+        lang: "SPRACHE",
+        due: "FÄLLIG",
+        acc: "QUOTE",
+        placeholder: "Antwort eingeben & Enter drücken...",
+        check: "Prüfen",
+        reveal: "Lösung zeigen",
+        edit: "Bearbeiten",
+        deleteCard: "Karte löschen",
+        editCardTitle: "Aktuelle Karte bearbeiten",
+        editFrontPh: "Frage / Aufgabe...",
+        editBackPh: "Antwort...",
+        editTagsPh: "Tags (kommagetrennt)...",
+        saveChanges: "Änderungen speichern",
+        cancel: "Abbrechen",
+        again: "1 · Nochmal",
+        hard: "2 · Schwer",
+        good: "3 · Gut",
+        easy: "4 · Leicht",
+        kidsRetry: "Nochmal üben",
+        kidsGotIt: "Geschafft!",
+        newCardTitle: "Neue Karte (+ Bild / GIF / Diagramm)",
+        newFrontPh: "Vorderseite / Frage...",
+        newBackPh: "Rückseite / Antwort...",
+        newTagsPh: "Tags (kommagetrennt, optional)...",
+        addMedia: "+ Bild / GIF",
+        toggleDiagram: "+ Diagramm (SVG)",
+        addCard: "Karte hinzufügen",
+        diagramBoxTitle: "SVG-Diagrammcode für neue Karte",
+        textCardsTitle: "Text-zu-Karten-Generator (Vorlesungs- / Lehrbuchtext einfügen)",
+        textDeckTagPh: "Optionaler Themen-/Stapel-Tag...",
+        notePlaceholder: "Absätze, Definitionen oder Stichpunkte einfügen (z. B. 'Begriff: Erklärung', 'X führt zu Y')...",
+        genTextCards: "Prüfungskarten aus Text erstellen",
+        cleanupTitle: "Automatische Karten oder Stapel löschen",
+        autoTopic: "AUTOMATISCHES THEMA",
+        noAutoTopics: "Keine automatischen Themen",
+        deleteTopicCards: "Themenkarten löschen",
+        deckLabel: "STAPEL / TAG",
+        allCardsPrefix: "ALLE KARTEN",
+        deleteDeck: "Stapel löschen",
+        searchLabel: "Suche & Sicherung",
+        search: "Karten oder Tags suchen...",
+        exportJson: "JSON exportieren",
+        importJson: "JSON importieren",
+        resetDeck: "Stapel zurücksetzen",
+        lapsesLabel: "Patzer",
+        emptyDeck: "Keine Karten in diesem Stapel. Erstelle eine Karte, generiere Karten aus Text oder setze den Startstapel zurück."
       }
     };
+
+    function getActiveStrings() {
+      const code = uiLang === "auto"
+        ? (navigator.language || "en").slice(0, 2).toLowerCase()
+        : uiLang;
+      return UI_STRINGS[code] ? { code, dict: UI_STRINGS[code] } : { code: "en", dict: UI_STRINGS.en };
+    }
 
     const SAMPLE_DIAGRAM = `<svg viewBox="0 0 220 76"><rect x="8" y="16" width="84" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="50" y="42" fill="currentColor" font-size="11" font-family="monospace" text-anchor="middle">CUE / RECALL</text><line x1="92" y1="38" x2="124" y2="38" stroke="currentColor" stroke-width="2"/><polygon points="124,33 132,38 124,43" fill="currentColor"/><rect x="132" y="16" width="80" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="172" y="42" fill="currentColor" font-size="11" font-family="monospace" text-anchor="middle">SPACED DUE</text></svg>`;
 
@@ -1065,20 +1423,62 @@
       uiLang = lang || "auto";
       localStorage.setItem("ui_lang", uiLang);
       document.getElementById("langSelect").value = uiLang;
-      const code = uiLang === "auto" ? (navigator.language || "en").slice(0, 2).toLowerCase() : uiLang;
-      const d = UI_STRINGS[code] || UI_STRINGS.en;
-      document.documentElement.lang = UI_STRINGS[code] ? code : "en";
+      const { code, dict: d } = getActiveStrings();
+      document.documentElement.lang = code;
       document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+
       document.getElementById("appTitle").textContent = d.title;
+      document.getElementById("lblCircadian").textContent = d.circadian;
+      document.getElementById("lblMode").textContent = d.mode;
+      document.getElementById("lblLang").textContent = d.lang;
+      document.getElementById("lblDue").textContent = d.due;
+      document.getElementById("lblAcc").textContent = d.acc;
+
       document.getElementById("answerInput").placeholder = d.placeholder;
       document.getElementById("checkBtn").textContent = d.check;
       document.getElementById("revealBtn").textContent = d.reveal;
+      document.getElementById("editCurrentCardBtn").textContent = d.edit;
+      document.getElementById("deleteCurrentCardBtn").textContent = d.deleteCard;
+
+      document.getElementById("editCardTitle").textContent = d.editCardTitle;
+      document.getElementById("editFront").placeholder = d.editFrontPh;
+      document.getElementById("editBack").placeholder = d.editBackPh;
+      document.getElementById("editTags").placeholder = d.editTagsPh;
+      document.getElementById("saveEditCardBtn").textContent = d.saveChanges;
+      document.getElementById("cancelEditCardBtn").textContent = d.cancel;
+
       document.querySelector('[data-q="1"]').textContent = d.again;
       document.querySelector('[data-q="2"]').textContent = d.hard;
       document.querySelector('[data-q="3"]').textContent = d.good;
       document.querySelector('[data-q="4"]').textContent = d.easy;
-      document.getElementById("searchInput").placeholder = d.search;
+      document.getElementById("kidsRetryBtn").textContent = d.kidsRetry;
+      document.getElementById("kidsGotItBtn").textContent = d.kidsGotIt;
+
+      document.getElementById("newCardTitle").textContent = d.newCardTitle;
+      document.getElementById("newFront").placeholder = d.newFrontPh;
+      document.getElementById("newBack").placeholder = d.newBackPh;
+      document.getElementById("newTags").placeholder = d.newTagsPh;
+      document.getElementById("lblAddMedia").textContent = d.addMedia;
+      document.getElementById("toggleNewDiagramBtn").textContent = d.toggleDiagram;
+      document.getElementById("saveNewCardBtn").textContent = d.addCard;
+      document.getElementById("diagramBoxTitle").textContent = d.diagramBoxTitle;
+
+      document.getElementById("textCardsTitle").textContent = d.textCardsTitle;
+      document.getElementById("textDeckTag").placeholder = d.textDeckTagPh;
       document.getElementById("noteInput").placeholder = d.notePlaceholder;
+      document.getElementById("addNoteCardsBtn").textContent = d.genTextCards;
+
+      document.getElementById("cleanupTitle").textContent = d.cleanupTitle;
+      document.getElementById("lblAutoTopic").textContent = d.autoTopic;
+      document.getElementById("deleteAutoTopicBtn").textContent = d.deleteTopicCards;
+      document.getElementById("lblDeck").textContent = d.deckLabel;
+      document.getElementById("deleteDeckBtn").textContent = d.deleteDeck;
+
+      document.getElementById("searchLabel").textContent = d.searchLabel;
+      document.getElementById("searchInput").placeholder = d.search;
+      document.getElementById("exportBtn").textContent = d.exportJson;
+      document.getElementById("lblImportJson").textContent = d.importJson;
+      document.getElementById("resetBtn").textContent = d.resetDeck;
     }
 
     function openDb() {
@@ -1099,6 +1499,7 @@
     const clr = (s) => new Promise((res, rej) => { const r = db.transaction(s, "readwrite").objectStore(s).clear(); r.onsuccess = () => res(); r.onerror = () => rej(r.error); });
 
     function refreshSelectors() {
+      const { dict: d } = getActiveStrings();
       const autoSelect = document.getElementById("autoTopicSelect");
       const prevAuto = autoSelect.value;
       const autoMap = new Map();
@@ -1113,7 +1514,7 @@
       }
       const autoEntries = Array.from(autoMap.values());
       if (!autoEntries.length) {
-        autoSelect.innerHTML = `<option value="">No auto-created topics</option>`;
+        autoSelect.innerHTML = `<option value="">${d.noAutoTopics}</option>`;
       } else {
         autoSelect.innerHTML = autoEntries
           .map(e => `<option value="${e.slug}">${e.label} (${e.count})</option>`)
@@ -1131,9 +1532,9 @@
       }
       const tagOptions = Array.from(tagCounts.entries())
         .sort((a, b) => a[0].localeCompare(b[0]))
-        .map(([tag, count]) => `<option value="tag:${tag}">Deck #${tag} (${count})</option>`)
+        .map(([tag, count]) => `<option value="tag:${tag}">#${tag} (${count})</option>`)
         .join("");
-      deckSelect.innerHTML = `<option value="__ALL__">ALL CARDS (${cards.length})</option>` + tagOptions;
+      deckSelect.innerHTML = `<option value="__ALL__">${d.allCardsPrefix} (${cards.length})</option>` + tagOptions;
       if (Array.from(deckSelect.options).some(o => o.value === prevDeck)) {
         deckSelect.value = prevDeck;
       }
@@ -1170,10 +1571,11 @@
     function renderSearchHits() {
       const q = norm(document.getElementById("searchInput").value);
       const out = document.getElementById("searchHits");
+      const { dict: d } = getActiveStrings();
       if (!q) { out.innerHTML = ""; return; }
       const matches = cards.filter(c => norm(c.prompt).includes(q) || norm(c.answer).includes(q) || (c.tags || []).some(t => norm(t).includes(q)));
       out.innerHTML = matches.map(m =>
-        `<div class="hit" dir="auto"><div><strong>${m.prompt}</strong><br/><span style="color:var(--accent);">${m.answer}</span></div><button class="danger" data-del-id="${m.id}">Delete</button></div>`
+        `<div class="hit" dir="auto"><div><strong>${m.prompt}</strong><br/><span style="color:var(--accent);">${m.answer}</span></div><button class="danger" data-del-id="${m.id}">${d.deleteCard}</button></div>`
       ).join("") || `<div class="hit" style="color:var(--muted);">—</div>`;
       out.querySelectorAll("[data-del-id]").forEach(btn => {
         btn.onclick = async () => {
@@ -1184,6 +1586,7 @@
 
     function render() {
       refreshSelectors();
+      const { dict: d } = getActiveStrings();
       const due = cards.filter(c => c.due <= Date.now()).sort((a, b) => a.due - b.due);
       const passes = logs.filter(l => l.q >= 3).length;
       document.getElementById("hudDue").textContent = due.length;
@@ -1202,7 +1605,7 @@
 
       if (!current) {
         document.getElementById("cardMeta").innerHTML = "";
-        document.getElementById("cardPrompt").textContent = "No cards in this deck. Create a card, generate cards from text, or reset the starter deck below.";
+        document.getElementById("cardPrompt").textContent = d.emptyDeck;
         document.getElementById("cardMedia").innerHTML = "";
         return;
       }
@@ -1210,7 +1613,7 @@
       const tier = getTier(current.lapses);
       document.getElementById("cardMeta").innerHTML =
         `<span class="pill tier-${tier}">${tier}</span>` +
-        `<span class="pill">Lapses: ${current.lapses || 0}</span>` +
+        `<span class="pill">${d.lapsesLabel}: ${current.lapses || 0}</span>` +
         (current.tags || []).map(t => `<span class="pill">#${t}</span>`).join("");
       document.getElementById("cardPrompt").textContent = current.prompt;
       renderMedia(current);
@@ -1395,7 +1798,7 @@
 
     document.getElementById("circadianSelect").addEventListener("change", (e) => applyCircadian(e.target.value));
     document.getElementById("modeSelect").addEventListener("change", (e) => { applyMode(e.target.value); render(); });
-    document.getElementById("langSelect").addEventListener("change", (e) => applyLang(e.target.value));
+    document.getElementById("langSelect").addEventListener("change", (e) => { applyLang(e.target.value); render(); renderSearchHits(); });
     document.getElementById("checkBtn").onclick = () => showFeedback(false);
     document.getElementById("revealBtn").onclick = () => showFeedback(true);
     document.getElementById("cardPrompt").onclick = () => { if (studyMode === "kids") showFeedback(true); };
