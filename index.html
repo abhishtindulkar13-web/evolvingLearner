@@ -549,4 +549,807 @@
         <div id="searchHits"></div>
 
         <textarea id="noteInput" class="field-gap" rows="2" dir="auto" placeholder="Paste notes (e.g. 'Term: Definition')..."></textarea>
-        <div class
+        <div class="btn-row">
+          <button id="addNoteCardsBtn">Create Cards From Notes</button>
+          <button id="exportBtn">Export JSON</button>
+          <label class="file-btn">
+            Import JSON
+            <input type="file" id="importFile" accept=".json,application/json" hidden />
+          </label>
+          <button id="resetBtn">Reset Deck</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    const UI_STRINGS = {
+      en: {
+        title: "evolvingLearner",
+        placeholder: "Type your answer & press Enter...",
+        check: "Check",
+        reveal: "Show Answer",
+        again: "1 · Again",
+        hard: "2 · Hard",
+        good: "3 · Good",
+        easy: "4 · Easy",
+        search: "Search cards or tags...",
+        notePlaceholder: "Paste notes (e.g. 'Term: Definition')..."
+      },
+      de: {
+        title: "evolvingLearner",
+        placeholder: "Antwort eingeben & Enter drücken...",
+        check: "Prüfen",
+        reveal: "Lösung zeigen",
+        again: "1 · Nochmal",
+        hard: "2 · Schwer",
+        good: "3 · Gut",
+        easy: "4 · Leicht",
+        search: "Karten oder Tags suchen...",
+        notePlaceholder: "Notizen einfügen (z. B. 'Begriff: Erklärung')..."
+      },
+      zh: {
+        title: "evolvingLearner",
+        placeholder: "输入答案并按回车...",
+        check: "核对",
+        reveal: "显示答案",
+        again: "1 · 重来",
+        hard: "2 · 困难",
+        good: "3 · 良好",
+        easy: "4 · 简单",
+        search: "搜索卡片或标签...",
+        notePlaceholder: "粘贴笔记（例如“词条：释义”）..."
+      },
+      hi: {
+        title: "evolvingLearner",
+        placeholder: "उत्तर लिखें और Enter दबाएँ...",
+        check: "जाँचें",
+        reveal: "उत्तर देखें",
+        again: "1 · फिर से",
+        hard: "2 · कठिन",
+        good: "3 · अच्छा",
+        easy: "4 · आसान",
+        search: "कार्ड या टैग खोजें...",
+        notePlaceholder: "नोट्स चिपकाएँ (जैसे 'शब्द: अर्थ')..."
+      },
+      ar: {
+        title: "evolvingLearner",
+        placeholder: "اكتب الإجابة واضغط Enter...",
+        check: "تحقق",
+        reveal: "إظهار الإجابة",
+        again: "1 · مرة أخرى",
+        hard: "2 · صعب",
+        good: "3 · جيد",
+        easy: "4 · سهل",
+        search: "ابحث في البطاقات أو الوسوم...",
+        notePlaceholder: "الصق الملاحظات (مثال: 'المصطلح: الشرح')..."
+      }
+    };
+
+    const SAMPLE_DIAGRAM = `<svg viewBox="0 0 220 76"><rect x="8" y="16" width="84" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="50" y="42" fill="currentColor" font-size="11" font-family="monospace" text-anchor="middle">CUE / RECALL</text><line x1="92" y1="38" x2="124" y2="38" stroke="currentColor" stroke-width="2"/><polygon points="124,33 132,38 124,43" fill="currentColor"/><rect x="132" y="16" width="80" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="172" y="42" fill="currentColor" font-size="11" font-family="monospace" text-anchor="middle">SPACED DUE</text></svg>`;
+
+    const SEED_CARDS = [
+      {
+        id: "c-1",
+        prompt: "During a neuron action potential, which ion influx causes rapid depolarization and which efflux drives repolarization?",
+        answer: "Na+ influx causes depolarization; K+ efflux (and Na+ channel inactivation) drives repolarization",
+        synonyms: ["sodium influx potassium efflux", "Na+ in K+ out"],
+        tags: ["physiology", "high-yield"],
+        diagramSvg: SAMPLE_DIAGRAM,
+        mediaDataUrl: "",
+        mediaName: "",
+        reps: 0, interval: 0, ease: 2.5, due: Date.now(), lapses: 0
+      },
+      {
+        id: "c-2",
+        prompt: "If consumer demand increases while supply stays unchanged, what happens to equilibrium price and quantity?",
+        answer: "Both equilibrium price and equilibrium quantity increase (demand curve shifts right along supply)",
+        synonyms: ["price and quantity increase", "both rise"],
+        tags: ["economics", "high-yield"],
+        diagramSvg: "",
+        mediaDataUrl: "",
+        mediaName: "",
+        reps: 0, interval: 0, ease: 2.5, due: Date.now(), lapses: 0
+      }
+    ];
+
+    function sanitizeSvg(raw) {
+      const match = String(raw || "").trim().match(/<svg[\s\S]*<\/svg>/i);
+      if (!match) return "";
+      const doc = new DOMParser().parseFromString(match[0], "image/svg+xml");
+      const svg = doc.querySelector("svg");
+      if (!svg || doc.querySelector("parsererror")) return "";
+      svg.querySelectorAll("script,foreignObject").forEach(el => el.remove());
+      svg.querySelectorAll("*").forEach(el => {
+        for (const attr of Array.from(el.attributes)) {
+          if (/^on/i.test(attr.name) || (/^(href|xlink:href)$/i.test(attr.name) && /^\s*javascript:/i.test(attr.value))) {
+            el.removeAttribute(attr.name);
+          }
+        }
+      });
+      return svg.outerHTML;
+    }
+
+    function norm(s) {
+      return String(s || "")
+        .toLowerCase()
+        .normalize("NFKC")
+        .replace(/\p{M}+/gu, "")
+        .replace(/[^\p{L}\p{N}\s]+/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function lev(a, b) {
+      const arrA = Array.from(a);
+      const arrB = Array.from(b);
+      const dp = Array.from({ length: arrA.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= arrB.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= arrA.length; i++) {
+        for (let j = 1; j <= arrB.length; j++) {
+          dp[i][j] = arrA[i - 1] === arrB[j - 1]
+            ? dp[i - 1][j - 1]
+            : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+        }
+      }
+      return dp[arrA.length][arrB.length];
+    }
+
+    function grade(raw, card) {
+      const u = norm(raw);
+      if (!u) return { score: 0, type: "blank" };
+      const targets = [card.answer, ...(card.synonyms || [])].map(norm);
+      let best = Infinity, len = 1;
+      for (const t of targets) {
+        if (u === t) return { score: 1, type: "exact" };
+        const d = lev(u, t);
+        if (d < best) { best = d; len = Math.max(Array.from(t).length, 1); }
+      }
+      const sim = 1 - best / len;
+      if (sim >= 0.82) return { score: sim, type: "typo" };
+      if (sim >= 0.55) return { score: sim, type: "partial" };
+      return { score: sim, type: "miss" };
+    }
+
+    function getTier(lapses) {
+      if ((lapses || 0) <= 0) return "concise";
+      if ((lapses || 0) <= 2) return "standard";
+      return "simple";
+    }
+
+    function explain(card) {
+      const lapses = card.lapses || 0;
+      const tier = getTier(lapses);
+      const topic = (card.tags && card.tags.find(t => t !== "high-yield")) || "exam topic";
+
+      if (tier === "concise") {
+        return {
+          tier,
+          text: `${card.answer} — High-Yield Pearl [${topic}]: anchor to the exact trigger, distinguishing feature, or directional change exams test most.`
+        };
+      }
+
+      if (tier === "standard") {
+        return {
+          tier,
+          text: `${card.answer} — for ${topic}, watch closely for lookalike terms or flipped cause-and-effect directions.`
+        };
+      }
+
+      return {
+        tier,
+        text: `Plain-language version: ${card.answer}. Think of it like one domino pushing the next—focus first on "${card.answer}" before adding details.`
+      };
+    }
+
+    function schedule(card, q) {
+      const c = { ...card };
+      const sm = { 1: 1, 2: 3, 3: 4, 4: 5 }[q] || 3;
+      if (sm < 3) {
+        c.reps = 0; c.interval = 0; c.lapses = (c.lapses || 0) + 1; c.due = Date.now() + 60000;
+      } else {
+        c.interval = c.reps === 0 ? 1 : c.reps === 1 ? 6 : Math.round(c.interval * c.ease);
+        if (q === 2) c.interval = Math.max(1, Math.round(c.interval * 0.8));
+        if (q === 4) c.interval = Math.round(c.interval * 1.3);
+        c.reps += 1;
+        c.due = Date.now() + c.interval * 86400000;
+      }
+      c.ease = Math.max(1.3, Number((c.ease + (0.1 - (5 - sm) * (0.08 + (5 - sm) * 0.02))).toFixed(2)));
+      return c;
+    }
+
+    function buildHighYieldCards(topic, count) {
+      const t = topic.trim();
+      const n = Math.max(1, Math.min(20, Number(count) || 5));
+      const slug = norm(t).replace(/\s+/g, "-") || "high-yield";
+
+      const vsMatch = t.match(/^(.+?)\s+(?:vs\.?|versus)\s+(.+)$/i);
+      const isBioMed = /\b(artery|vein|nerve|cell|ion|channel|receptor|enzyme|protein|hormone|gene|allele|mitosis|meiosis|osmosis|diffusion|synapse|neuron|heart|kidney|lung|liver|brain|virus|bacteria|antibiotic|drug|blocker|inhibitor|pathology|syndrome|infection|immunity|action potential|membrane)\b/i.test(t);
+      const isQuantStem = /\b(law|equation|formula|integral|derivative|limit|matrix|vector|probability|distribution|equilibrium|elasticity|force|velocity|acceleration|voltage|current|resistance|reaction|algorithm|complexity|tree|graph|sql)\b/i.test(t);
+
+      let bank;
+      if (vsMatch) {
+        const a = vsMatch[1].trim();
+        const b = vsMatch[2].trim();
+        bank = [
+          {
+            prompt: `What is the primary distinguishing feature between ${a} and ${b} on an exam?`,
+            answer: `${a} vs. ${b} differ primarily in their core mechanism, trigger, or primary site/role.`
+          },
+          {
+            prompt: `A problem describes a scenario that could fit either ${a} or ${b}—what single clue points to ${a} instead of ${b}?`,
+            answer: `Look for the hallmark cue, rate-limiting step, or condition unique to ${a} rather than ${b}.`
+          },
+          {
+            prompt: `If a key process in ${b} is altered, how does its effect compare with altering the analogous process in ${a}?`,
+            answer: `Compare the direction and downstream impact in ${b} against ${a} under the same perturbation.`
+          },
+          {
+            prompt: `In what situation would you choose or apply ${a} over ${b}?`,
+            answer: `Select ${a} when its specific prerequisites, inputs, or target conditions match the problem better than ${b}.`
+          },
+          {
+            prompt: `What is the most common mix-up students make when comparing ${a} and ${b}?`,
+            answer: `Swapping their roles, directions, or exceptions instead of anchoring each to its defining trigger.`
+          },
+          {
+            prompt: `Do ${a} and ${b} ever overlap or act in sequence, and if so, how?`,
+            answer: `Identify where ${a} and ${b} interact, precede/follow one another, or remain mutually exclusive.`
+          }
+        ];
+      } else if (isBioMed) {
+        bank = [
+          {
+            prompt: `What is the underlying mechanism of ${t}, and what happens immediately at the cellular or system level?`,
+            answer: `${t} acts through its defining pathway/channel/receptor mechanism to produce a specific physiological or pathological response.`
+          },
+          {
+            prompt: `In a vignette or case question, what classic presentation, lab clue, or trigger points to ${t}?`,
+            answer: `Key clinical/experimental clues, hallmark signs, or upstream triggers that narrow the case to ${t}.`
+          },
+          {
+            prompt: `What happens if ${t} is blocked, deficient, or overactivated?`,
+            answer: `Predict the immediate primary effect plus compensatory changes when ${t} is inhibited or excessive.`
+          },
+          {
+            prompt: `Which adverse effect, complication, or exception to ${t} is most frequently tested?`,
+            answer: `High-yield side effect, contraindication, or anatomical/physiological exception associated with ${t}.`
+          },
+          {
+            prompt: `Which structure, mediator, or step is most easily confused with ${t}, and how do you separate them?`,
+            answer: `Separate ${t} from lookalikes by checking location, receptor/pathway specificity, or timing.`
+          },
+          {
+            prompt: `What is the rate-limiting step or primary regulatory control of ${t}?`,
+            answer: `The key enzyme, channel, feedback loop, or checkpoint that governs ${t}.`
+          }
+        ];
+      } else if (isQuantStem) {
+        bank = [
+          {
+            prompt: `What core principle or relationship governs ${t}, and what must hold true for it to apply?`,
+            answer: `State the governing rule/relationship for ${t} along with its required assumptions or domain conditions.`
+          },
+          {
+            prompt: `In a problem involving ${t}, how does changing one variable or input affect the result?`,
+            answer: `Determine whether the relationship in ${t} is direct, inverse, nonlinear, or threshold-dependent.`
+          },
+          {
+            prompt: `Under what boundary condition, limit, or edge case does a standard approach to ${t} fail or simplify?`,
+            answer: `Check zero/infinity limits, boundary values, or degenerate cases in ${t}.`
+          },
+          {
+            prompt: `What is the most frequent calculation or reasoning trap in ${t} problems?`,
+            answer: `Watch for unit mismatches, sign/direction errors, misread constraints, or skipped assumptions in ${t}.`
+          },
+          {
+            prompt: `How do you set up a problem on ${t} from a word prompt before computing the answer?`,
+            answer: `Identify knowns, unknowns, governing equation/rule, and constraints for ${t} first.`
+          },
+          {
+            prompt: `How does ${t} connect to an earlier or later topic in the course?`,
+            answer: `Link ${t} to prerequisite definitions or downstream applications in the syllabus.`
+          }
+        ];
+      } else {
+        bank = [
+          {
+            prompt: `What drives ${t}, and how does one cause lead to the next step in ${t}?`,
+            answer: `${t} is driven by its core cause/mechanism and unfolds through connected steps with a clear outcome.`
+          },
+          {
+            prompt: `In a course question or scenario, what evidence or cue shows ${t} is at play?`,
+            answer: `Identify the key pattern, event, or condition that signals ${t} in a real or exam scenario.`
+          },
+          {
+            prompt: `What is a common misconception or oversimplification about ${t} on tests?`,
+            answer: `Avoid confusing correlation with causation, ignoring context, or overlooking nuance in ${t}.`
+          },
+          {
+            prompt: `How does ${t} contrast with a competing explanation, factor, or outcome?`,
+            answer: `Contrast ${t} with its main alternative by comparing triggers, effects, and scope.`
+          },
+          {
+            prompt: `What exception, turning point, or limiting factor changes the outcome of ${t}?`,
+            answer: `Highlight the key constraint, turning point, or exception that shifts how ${t} plays out.`
+          },
+          {
+            prompt: `Why does ${t} matter for the broader unit or course theme?`,
+            answer: `Connect ${t} to the central theme or long-term consequence emphasized in the course.`
+          }
+        ];
+      }
+
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const tpl = bank[i % bank.length];
+        const extra = i >= bank.length ? ` (Variation ${Math.floor(i / bank.length) + 1})` : "";
+        out.push({
+          id: "hy-" + crypto.randomUUID(),
+          prompt: tpl.prompt + extra,
+          answer: tpl.answer,
+          synonyms: [t],
+          tags: ["high-yield", slug],
+          diagramSvg: "",
+          mediaDataUrl: "",
+          mediaName: "",
+          reps: 0,
+          interval: 0,
+          ease: 2.5,
+          due: Date.now(),
+          lapses: 0
+        });
+      }
+      return out;
+    }
+
+    let db = null, cards = [], logs = [], current = null, shownAt = Date.now(), lastType = "reveal";
+    let circadianPref = localStorage.getItem("circadian_pref") || "auto";
+    let studyMode = localStorage.getItem("study_mode") || "standard";
+    let uiLang = localStorage.getItem("ui_lang") || "auto";
+    let draftMediaDataUrl = "", draftMediaName = "";
+
+    function resolveCircadian(pref) {
+      if (pref === "day" || pref === "night") return pref;
+      const hour = new Date().getHours();
+      return hour >= 7 && hour < 18 ? "day" : "night";
+    }
+
+    function applyCircadian(pref) {
+      circadianPref = ["auto", "day", "night"].includes(pref) ? pref : "auto";
+      localStorage.setItem("circadian_pref", circadianPref);
+      document.getElementById("circadianSelect").value = circadianPref;
+      const active = resolveCircadian(circadianPref);
+      document.body.classList.toggle("circadian-day", active === "day");
+      document.body.classList.toggle("circadian-night", active === "night");
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", active === "day" ? "#faf5ea" : "#14110f");
+    }
+
+    function applyMode(mode) {
+      studyMode = ["standard", "kids", "senior"].includes(mode) ? mode : "standard";
+      localStorage.setItem("study_mode", studyMode);
+      document.getElementById("modeSelect").value = studyMode;
+      document.body.classList.toggle("mode-kids", studyMode === "kids");
+      document.body.classList.toggle("mode-senior", studyMode === "senior");
+      document.getElementById("typedRow").style.display = studyMode === "kids" ? "none" : "block";
+      document.getElementById("checkBtn").style.display = studyMode === "kids" ? "none" : "inline-flex";
+      document.getElementById("standardRatings").style.display = studyMode === "kids" ? "none" : "flex";
+      document.getElementById("kidsRatings").style.display = studyMode === "kids" ? "flex" : "none";
+    }
+
+    function applyLang(lang) {
+      uiLang = lang || "auto";
+      localStorage.setItem("ui_lang", uiLang);
+      document.getElementById("langSelect").value = uiLang;
+      const code = uiLang === "auto" ? (navigator.language || "en").slice(0, 2).toLowerCase() : uiLang;
+      const d = UI_STRINGS[code] || UI_STRINGS.en;
+      document.documentElement.lang = UI_STRINGS[code] ? code : "en";
+      document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+      document.getElementById("appTitle").textContent = d.title;
+      document.getElementById("answerInput").placeholder = d.placeholder;
+      document.getElementById("checkBtn").textContent = d.check;
+      document.getElementById("revealBtn").textContent = d.reveal;
+      document.querySelector('[data-q="1"]').textContent = d.again;
+      document.querySelector('[data-q="2"]').textContent = d.hard;
+      document.querySelector('[data-q="3"]').textContent = d.good;
+      document.querySelector('[data-q="4"]').textContent = d.easy;
+      document.getElementById("searchInput").placeholder = d.search;
+      document.getElementById("noteInput").placeholder = d.notePlaceholder;
+    }
+
+    function openDb() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open("evolvingLearnerDB", 1);
+        r.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains("cards")) d.createObjectStore("cards", { keyPath: "id" });
+          if (!d.objectStoreNames.contains("logs")) d.createObjectStore("logs", { keyPath: "id", autoIncrement: true });
+        };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    }
+    const all = (s) => new Promise((res, rej) => { const r = db.transaction(s, "readonly").objectStore(s).getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const put = (s, v) => new Promise((res, rej) => { const r = db.transaction(s, "readwrite").objectStore(s).put(v); r.onsuccess = () => res(); r.onerror = () => rej(r.error); });
+    const del = (s, k) => new Promise((res, rej) => { const r = db.transaction(s, "readwrite").objectStore(s).delete(k); r.onsuccess = () => res(); r.onerror = () => rej(r.error); });
+    const clr = (s) => new Promise((res, rej) => { const r = db.transaction(s, "readwrite").objectStore(s).clear(); r.onsuccess = () => res(); r.onerror = () => rej(r.error); });
+
+    function refreshSelectors() {
+      const autoSelect = document.getElementById("autoTopicSelect");
+      const prevAuto = autoSelect.value;
+      const autoMap = new Map();
+      for (const c of cards) {
+        if ((c.tags || []).includes("high-yield")) {
+          const slug = (c.tags || []).find(t => t !== "high-yield") || "general";
+          const label = (c.synonyms && c.synonyms[0]) || slug;
+          autoMap.set(slug, (autoMap.get(slug) || { slug, label, count: 0 }));
+          autoMap.get(slug).count += 1;
+        }
+      }
+      const autoEntries = Array.from(autoMap.values());
+      if (!autoEntries.length) {
+        autoSelect.innerHTML = `<option value="">No auto-created topics</option>`;
+      } else {
+        autoSelect.innerHTML = autoEntries
+          .map(e => `<option value="${e.slug}">${e.label} (${e.count})</option>`)
+          .join("");
+        if (autoMap.has(prevAuto)) autoSelect.value = prevAuto;
+      }
+
+      const deckSelect = document.getElementById("deckSelect");
+      const prevDeck = deckSelect.value;
+      const tagCounts = new Map();
+      for (const c of cards) {
+        for (const t of (c.tags || [])) {
+          tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+        }
+      }
+      const tagOptions = Array.from(tagCounts.entries())
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([tag, count]) => `<option value="tag:${tag}">Deck #${tag} (${count})</option>`)
+        .join("");
+      deckSelect.innerHTML = `<option value="__ALL__">ALL CARDS (${cards.length})</option>` + tagOptions;
+      if (Array.from(deckSelect.options).some(o => o.value === prevDeck)) {
+        deckSelect.value = prevDeck;
+      }
+    }
+
+    async function init() {
+      applyCircadian(circadianPref);
+      applyMode(studyMode);
+      applyLang(uiLang);
+      setInterval(() => { if (circadianPref === "auto") applyCircadian("auto"); }, 60000);
+      if (navigator.storage?.persist) await navigator.storage.persist().catch(() => {});
+      db = await openDb();
+      cards = await all("cards");
+      if (!cards.length) {
+        for (const c of SEED_CARDS) await put("cards", c);
+        cards = await all("cards");
+      }
+      logs = await all("logs");
+      render();
+    }
+
+    function renderMedia(card) {
+      const box = document.getElementById("cardMedia");
+      const parts = [];
+      if (card.mediaDataUrl) {
+        parts.push(`<div class="media-frame"><img src="${card.mediaDataUrl}" alt="${card.mediaName || "Attachment"}" /><div class="media-caption">${card.mediaName || "MEDIA"}</div></div>`);
+      }
+      if (card.diagramSvg) {
+        parts.push(`<div class="media-frame">${card.diagramSvg}<div class="media-caption">DIAGRAM</div></div>`);
+      }
+      box.innerHTML = parts.join("");
+    }
+
+    function renderSearchHits() {
+      const q = norm(document.getElementById("searchInput").value);
+      const out = document.getElementById("searchHits");
+      if (!q) { out.innerHTML = ""; return; }
+      const matches = cards.filter(c => norm(c.prompt).includes(q) || norm(c.answer).includes(q) || (c.tags || []).some(t => norm(t).includes(q)));
+      out.innerHTML = matches.map(m =>
+        `<div class="hit" dir="auto"><div><strong>${m.prompt}</strong><br/><span style="color:var(--accent);">${m.answer}</span></div><button class="danger" data-del-id="${m.id}">Delete</button></div>`
+      ).join("") || `<div class="hit" style="color:var(--muted);">—</div>`;
+      out.querySelectorAll("[data-del-id]").forEach(btn => {
+        btn.onclick = async () => {
+          await deleteCardById(btn.dataset.delId);
+        };
+      });
+    }
+
+    function render() {
+      refreshSelectors();
+      const due = cards.filter(c => c.due <= Date.now()).sort((a, b) => a.due - b.due);
+      const passes = logs.filter(l => l.q >= 3).length;
+      document.getElementById("hudDue").textContent = due.length;
+      document.getElementById("hudAcc").textContent = (logs.length ? Math.round((passes / logs.length) * 100) : 100) + "%";
+
+      current = due[0] || cards.slice().sort((a, b) => a.due - b.due)[0] || null;
+      document.getElementById("answerView").style.display = "block";
+      document.getElementById("feedbackView").style.display = "none";
+      document.getElementById("editCardBox").style.display = "none";
+      document.getElementById("answerInput").value = "";
+      document.getElementById("editCurrentCardBtn").disabled = !current;
+      document.getElementById("deleteCurrentCardBtn").disabled = !current;
+      if (studyMode !== "kids" && current) document.getElementById("answerInput").focus();
+      shownAt = Date.now();
+      lastType = "reveal";
+
+      if (!current) {
+        document.getElementById("cardMeta").innerHTML = "";
+        document.getElementById("cardPrompt").textContent = "No cards in this deck. Create a card, generate high-yield cards, or reset the starter deck below.";
+        document.getElementById("cardMedia").innerHTML = "";
+        return;
+      }
+
+      const tier = getTier(current.lapses);
+      document.getElementById("cardMeta").innerHTML =
+        `<span class="pill tier-${tier}">${tier}</span>` +
+        `<span class="pill">Lapses: ${current.lapses || 0}</span>` +
+        (current.tags || []).map(t => `<span class="pill">#${t}</span>`).join("");
+      document.getElementById("cardPrompt").textContent = current.prompt;
+      renderMedia(current);
+    }
+
+    async function deleteCardById(cardId) {
+      if (!cardId) return;
+      await del("cards", cardId);
+      cards = await all("cards");
+      document.getElementById("manageStatus").textContent = "Deleted 1 card.";
+      render();
+      renderSearchHits();
+    }
+
+    document.getElementById("editCurrentCardBtn").onclick = () => {
+      if (!current) return;
+      document.getElementById("editFront").value = current.prompt;
+      document.getElementById("editBack").value = current.answer;
+      document.getElementById("editTags").value = (current.tags || []).join(", ");
+      document.getElementById("editCardBox").style.display = "block";
+    };
+
+    document.getElementById("cancelEditCardBtn").onclick = () => {
+      document.getElementById("editCardBox").style.display = "none";
+    };
+
+    document.getElementById("saveEditCardBtn").onclick = async () => {
+      if (!current) return;
+      const prompt = document.getElementById("editFront").value.trim();
+      const answer = document.getElementById("editBack").value.trim();
+      if (!prompt || !answer) {
+        alert("Prompt and answer cannot be empty.");
+        return;
+      }
+      const tags = document.getElementById("editTags").value
+        .split(",")
+        .map(t => t.trim())
+        .filter(Boolean);
+      await put("cards", {
+        ...current,
+        prompt,
+        answer,
+        tags: tags.length ? tags : ["custom"]
+      });
+      cards = await all("cards");
+      render();
+      renderSearchHits();
+    };
+
+    function showFeedback(revealOnly = false) {
+      if (!current) return;
+      const res = revealOnly || studyMode === "kids"
+        ? { score: 0, type: "flip" }
+        : grade(document.getElementById("answerInput").value, current);
+      lastType = res.type;
+      const exp = explain(current);
+      document.getElementById("feedbackBox").innerHTML =
+        `<div><strong>${current.answer}</strong></div>` +
+        `<div class="explainer"><span class="pill tier-${exp.tier}">${exp.tier}</span> ${exp.text}</div>`;
+      document.getElementById("answerView").style.display = "none";
+      document.getElementById("feedbackView").style.display = "block";
+    }
+
+    async function recordRating(q) {
+      if (!current) return;
+      const latencyMs = Date.now() - shownAt;
+      await put("cards", schedule(current, q));
+      await put("logs", { cardId: current.id, q, type: lastType, mode: studyMode, latencyMs, ts: Date.now() });
+      cards = await all("cards");
+      logs = await all("logs");
+      render();
+    }
+
+    document.getElementById("deleteCurrentCardBtn").onclick = async () => {
+      if (!current) return;
+      await deleteCardById(current.id);
+    };
+
+    document.getElementById("deleteAutoTopicBtn").onclick = async () => {
+      const slug = document.getElementById("autoTopicSelect").value;
+      if (!slug) return;
+      const targets = cards.filter(c => (c.tags || []).includes("high-yield") && ((c.tags || []).find(t => t !== "high-yield") || "general") === slug);
+      if (!targets.length) return;
+      for (const c of targets) await del("cards", c.id);
+      cards = await all("cards");
+      document.getElementById("manageStatus").textContent = `Deleted ${targets.length} auto-created card(s) for "${slug}".`;
+      render();
+      renderSearchHits();
+    };
+
+    document.getElementById("deleteDeckBtn").onclick = async () => {
+      const sel = document.getElementById("deckSelect").value;
+      if (sel === "__ALL__") {
+        if (!cards.length) return;
+        if (!confirm(`Delete all ${cards.length} card(s) in the deck?`)) return;
+        const count = cards.length;
+        await clr("cards");
+        cards = [];
+        document.getElementById("manageStatus").textContent = `Deleted all ${count} card(s) from the deck.`;
+        render();
+        renderSearchHits();
+        return;
+      }
+      const tag = sel.replace(/^tag:/, "");
+      const targets = cards.filter(c => (c.tags || []).includes(tag));
+      if (!targets.length) return;
+      for (const c of targets) await del("cards", c.id);
+      cards = await all("cards");
+      document.getElementById("manageStatus").textContent = `Deleted ${targets.length} card(s) in deck #${tag}.`;
+      render();
+      renderSearchHits();
+    };
+
+    document.getElementById("newMediaUpload").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        alert("Keep images/GIFs under 2 MB.");
+        e.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftMediaDataUrl = String(reader.result || "");
+        draftMediaName = file.name;
+        document.getElementById("newMediaPreview").textContent = `Attached: ${draftMediaName}`;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("toggleNewDiagramBtn").onclick = () => {
+      const box = document.getElementById("newDiagramBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    };
+
+    document.getElementById("saveNewCardBtn").onclick = async () => {
+      const prompt = document.getElementById("newFront").value.trim();
+      const answer = document.getElementById("newBack").value.trim();
+      if (!prompt || !answer) {
+        alert("Enter both a front prompt and an answer.");
+        return;
+      }
+      const tags = document.getElementById("newTags").value
+        .split(",")
+        .map(t => t.trim())
+        .filter(Boolean);
+      const cleanSvg = sanitizeSvg(document.getElementById("newSvgInput").value);
+
+      await put("cards", {
+        id: "c-" + crypto.randomUUID(),
+        prompt,
+        answer,
+        synonyms: [],
+        tags: tags.length ? tags : ["custom"],
+        diagramSvg: cleanSvg,
+        mediaDataUrl: draftMediaDataUrl,
+        mediaName: draftMediaName,
+        reps: 0,
+        interval: 0,
+        ease: 2.5,
+        due: Date.now(),
+        lapses: 0
+      });
+
+      document.getElementById("newFront").value = "";
+      document.getElementById("newBack").value = "";
+      document.getElementById("newTags").value = "";
+      document.getElementById("newSvgInput").value = "";
+      document.getElementById("newDiagramBox").style.display = "none";
+      draftMediaDataUrl = "";
+      draftMediaName = "";
+      document.getElementById("newMediaPreview").textContent = "Card added to deck.";
+
+      cards = await all("cards");
+      render();
+    };
+
+    document.getElementById("genHighYieldBtn").onclick = async () => {
+      const topic = document.getElementById("hyTopic").value.trim();
+      const count = Number(document.getElementById("hyCount").value) || 5;
+      if (!topic) {
+        alert("Enter a topic first.");
+        return;
+      }
+      const created = buildHighYieldCards(topic, count);
+      for (const c of created) await put("cards", c);
+      document.getElementById("hyStatus").textContent = `Added ${created.length} high-yield card(s) for "${topic}".`;
+      cards = await all("cards");
+      render();
+    };
+
+    document.getElementById("circadianSelect").addEventListener("change", (e) => applyCircadian(e.target.value));
+    document.getElementById("modeSelect").addEventListener("change", (e) => { applyMode(e.target.value); render(); });
+    document.getElementById("langSelect").addEventListener("change", (e) => applyLang(e.target.value));
+    document.getElementById("checkBtn").onclick = () => showFeedback(false);
+    document.getElementById("revealBtn").onclick = () => showFeedback(true);
+    document.getElementById("cardPrompt").onclick = () => { if (studyMode === "kids") showFeedback(true); };
+    document.getElementById("answerInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); showFeedback(false); }
+    });
+    document.querySelectorAll("#standardRatings button").forEach(btn => { btn.onclick = () => recordRating(Number(btn.dataset.q)); });
+    document.getElementById("kidsRetryBtn").onclick = () => recordRating(1);
+    document.getElementById("kidsGotItBtn").onclick = () => recordRating(3);
+
+    document.getElementById("searchInput").addEventListener("input", renderSearchHits);
+
+    document.getElementById("addNoteCardsBtn").onclick = async () => {
+      const raw = document.getElementById("noteInput").value.trim();
+      if (!raw) return;
+      for (const line of raw.split(/\n+/).map(s => s.trim()).filter(Boolean)) {
+        const kv = line.match(/^([^:]{2,50}):\s*(.{4,220})$/);
+        await put("cards", kv
+          ? { id: "n-" + crypto.randomUUID(), prompt: `Define: ${kv[1].trim()}`, answer: kv[2].trim(), synonyms: [], tags: ["notes"], diagramSvg: "", mediaDataUrl: "", mediaName: "", reps: 0, interval: 0, ease: 2.5, due: Date.now(), lapses: 0 }
+          : { id: "n-" + crypto.randomUUID(), prompt: Array.from(line).slice(0, 60).join("") + "...", answer: Array.from(line).slice(0, 220).join(""), synonyms: [], tags: ["notes"], diagramSvg: "", mediaDataUrl: "", mediaName: "", reps: 0, interval: 0, ease: 2.5, due: Date.now(), lapses: 0 }
+        );
+      }
+      document.getElementById("noteInput").value = "";
+      cards = await all("cards");
+      render();
+    };
+
+    document.getElementById("exportBtn").onclick = async () => {
+      const blob = new Blob([JSON.stringify({ cards: await all("cards"), logs: await all("logs") }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "evolvingLearner-backup.json"; a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("importFile").addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        for (const item of (Array.isArray(data) ? data : (data.cards || []))) {
+          await put("cards", {
+            id: item.id || "c-" + crypto.randomUUID(),
+            prompt: item.prompt, answer: item.answer, synonyms: item.synonyms || [],
+            tags: item.tags || ["imported"], diagramSvg: sanitizeSvg(item.diagramSvg),
+            mediaDataUrl: item.mediaDataUrl || "", mediaName: item.mediaName || "",
+            reps: item.reps || 0, interval: item.interval || 0, ease: item.ease || 2.5,
+            due: item.due || Date.now(), lapses: item.lapses || 0
+          });
+        }
+        cards = await all("cards");
+        render();
+      } catch (err) { alert("Import error: " + err.message); }
+      e.target.value = "";
+    });
+
+    document.getElementById("resetBtn").onclick = async () => {
+      if (!confirm("Reset deck and clear review logs back to starter cards?")) return;
+      await clr("cards"); await clr("logs");
+      for (const c of SEED_CARDS) await put("cards", { ...c, due: Date.now() });
+      cards = await all("cards"); logs = await all("logs");
+      render();
+    };
+
+    init();
+  </script>
+</body>
+</html>
