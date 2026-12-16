@@ -445,7 +445,7 @@
       <div class="drawer">
         <div class="section-title" id="highYieldTitle">High-Yield Card Generator</div>
         <div class="row-2">
-          <input type="text" id="hyTopic" dir="auto" placeholder="Topic (e.g. Action Potential, Compound Interest, Photosynthesis)..." />
+          <input type="text" id="hyTopic" dir="auto" placeholder="Topic (e.g. Osmosis, Supply & Demand, Mitosis, Newton's Second Law)..." />
           <label style="font-family:var(--mono);font-size:0.75rem;color:var(--muted);">
             Q#
             <input type="number" id="hyCount" min="1" max="20" value="5" style="width:68px;" />
@@ -550,10 +550,10 @@
     const SEED_CARDS = [
       {
         id: "c-1",
-        prompt: "Which artery supplies the medial frontal/parietal cortex (lower-limb motor strip)?",
-        answer: "Anterior cerebral artery",
-        synonyms: ["ACA"],
-        tags: ["neuro", "high-yield"],
+        prompt: "In an action potential, which ion rush causes rapid depolarization of the neuron membrane?",
+        answer: "Influx of Na+ (sodium ions) through voltage-gated Na+ channels",
+        synonyms: ["sodium", "Na+", "sodium influx"],
+        tags: ["biology", "high-yield"],
         diagramSvg: SAMPLE_DIAGRAM,
         mediaDataUrl: "",
         mediaName: "",
@@ -561,10 +561,10 @@
       },
       {
         id: "c-2",
-        prompt: "What spaced repetition model tracks difficulty, stability, and retrievability?",
-        answer: "FSRS",
-        synonyms: ["Free Spaced Repetition Scheduler"],
-        tags: ["memory", "high-yield"],
+        prompt: "In economics, what happens to equilibrium price when demand rises while supply stays fixed?",
+        answer: "Equilibrium price increases (and equilibrium quantity increases)",
+        synonyms: ["price rises", "price increases", "higher price"],
+        tags: ["economics", "high-yield"],
         diagramSvg: "",
         mediaDataUrl: "",
         mediaName: "",
@@ -622,10 +622,26 @@
     function explain(card) {
       const lapses = card.lapses || 0;
       const tier = getTier(lapses);
-      if (tier === "concise") return { tier, text: card.answer };
-      if (tier === "standard") return { tier, text: `${card.answer} — link this to ${(card.tags && card.tags[0]) || "the topic"} and watch for lookalikes.` };
-      const first = Array.from((card.answer || "").trim())[0]?.toUpperCase() || "";
-      return { tier, text: `Simple cue: Starts with "${first}" -> ${card.answer}. Anchor to one clear picture or example.` };
+      const topic = (card.tags && card.tags.find(t => t !== "high-yield")) || "core exam topic";
+
+      if (tier === "concise") {
+        return {
+          tier,
+          text: `${card.answer} — Exam Pearl [${topic}]: lock in the exact trigger, key discriminator, and direction of change tested on semester, licensing, and board questions.`
+        };
+      }
+
+      if (tier === "standard") {
+        return {
+          tier,
+          text: `${card.answer} — useful for ${topic}; check the exact condition or cause so you do not mix it up with closely related ideas.`
+        };
+      }
+
+      return {
+        tier,
+        text: `In plain words: ${card.answer}. Picture it like a chain reaction—one step sets off the next. Focus on just this one takeaway first: "${card.answer}".`
+      };
     }
 
     function schedule(card, q) {
@@ -645,53 +661,54 @@
     }
 
     function buildHighYieldCards(topic, count) {
-      const cleanTopic = topic.trim();
+      const t = topic.trim();
       const n = Math.max(1, Math.min(20, Number(count) || 5));
-      const slug = norm(cleanTopic).replace(/\s+/g, "-") || "high-yield";
+      const slug = norm(t).replace(/\s+/g, "-") || "high-yield";
+
       const bank = [
         {
-          prompt: `[High-Yield Core] What is the central mechanism or definition of "${cleanTopic}"?`,
-          answer: `Core function/rule of ${cleanTopic} and how its primary inputs drive the main outcome.`
+          prompt: `How does ${t} work step by step, and what drives the main outcome?`,
+          answer: `${t} works through a clear cause-and-effect sequence where its main input/condition produces the core outcome.`
         },
         {
-          prompt: `[High-Yield Trap] What is the most common mistake or misconception tested on "${cleanTopic}"?`,
-          answer: `Confusing correlated features or edge cases with the defining mechanism of ${cleanTopic}.`
+          prompt: `Why is ${t} high-yield for exams, and what core problem or mechanism does it test?`,
+          answer: `${t} connects a specific trigger or underlying mechanism to a predictable result or classification tested on exams.`
         },
         {
-          prompt: `[High-Yield Contrast] How does "${cleanTopic}" differ from its closest lookalike or opposite?`,
-          answer: `Distinguish ${cleanTopic} by its rate-limiting step, trigger condition, or primary location/scope.`
+          prompt: `What is a common exam or homework mistake people make with ${t}?`,
+          answer: `Mixing up ${t} with a similar concept, forgetting its starting condition, or skipping an intermediate step.`
         },
         {
-          prompt: `[High-Yield Cause & Effect] If "${cleanTopic}" is disrupted or blocked, what happens first?`,
-          answer: `Immediate downstream effect of altering ${cleanTopic} before compensatory mechanisms kick in.`
+          prompt: `How do you tell ${t} apart from a closely related concept or opposite process?`,
+          answer: `Compare what starts ${t}, what changes during it, and what end result it produces versus the other concept.`
         },
         {
-          prompt: `[High-Yield Application] How do you recognize "${cleanTopic}" in a real-world or exam scenario?`,
-          answer: `Key cue pattern, hallmark sign, or diagnostic rule that points directly to ${cleanTopic}.`
+          prompt: `What happens to ${t} if a key input, rate, or condition is increased or blocked?`,
+          answer: `Changing a key factor shifts the output or rate of ${t} in a predictable direction.`
         },
         {
-          prompt: `[High-Yield Boundary] What exception or boundary condition changes how "${cleanTopic}" behaves?`,
-          answer: `Threshold, extreme value, or special case where standard ${cleanTopic} rules shift.`
+          prompt: `Give a concrete real-world, clinical, or lab example where ${t} shows up.`,
+          answer: `A real-world or textbook example showing ${t} in action and why that example fits.`
         },
         {
-          prompt: `[High-Yield Sequence] What is the ordered step-by-step flow within "${cleanTopic}"?`,
-          answer: `Step 1 -> Step 2 -> Step 3 in ${cleanTopic}, noting which step is irreversible or rate-limiting.`
+          prompt: `When does a standard rule or formula for ${t} break down or have an exception?`,
+          answer: `Boundary conditions, extreme values, or special cases where the basic rule for ${t} needs extra care.`
         },
         {
-          prompt: `[High-Yield Synthesis] How does "${cleanTopic}" connect to adjacent concepts in the same domain?`,
-          answer: `Upstream trigger and downstream output linking ${cleanTopic} to neighboring principles.`
+          prompt: `Which step or part of ${t} acts as the bottleneck or key turning point?`,
+          answer: `The limiting or decisive step that controls how fast or completely ${t} proceeds.`
         }
       ];
 
       const out = [];
       for (let i = 0; i < n; i++) {
         const tpl = bank[i % bank.length];
-        const suffix = i >= bank.length ? ` (Angle ${Math.floor(i / bank.length) + 1})` : "";
+        const extra = i >= bank.length ? ` (Follow-up ${Math.floor(i / bank.length) + 1})` : "";
         out.push({
           id: "hy-" + crypto.randomUUID(),
-          prompt: tpl.prompt + suffix,
+          prompt: tpl.prompt + extra,
           answer: tpl.answer,
-          synonyms: [cleanTopic],
+          synonyms: [t],
           tags: ["high-yield", slug],
           diagramSvg: "",
           mediaDataUrl: "",
