@@ -1,4 +1,4 @@
-const CACHE_NAME = "evolving-learner-v1";
+const CACHE_NAME = "evolving-learner-v2";
 const APP_ASSETS = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
