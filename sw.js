@@ -1,4 +1,4 @@
-const CACHE_NAME = "evolving-learner-v5";
+const CACHE_NAME = "evolving-learner-v10";
 const APP_ASSETS = [
   "./",
   "./index.html",
