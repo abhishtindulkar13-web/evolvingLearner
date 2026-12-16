@@ -30,19 +30,20 @@
         "Noto Sans Mono", monospace;
     }
 
+    /* Daytime: Refreshing, calming, soothing cream */
     body.circadian-day {
-      --bg: #f3efe6;
-      --glass: rgba(255, 252, 245, 0.9);
-      --glass-dark: rgba(245, 239, 228, 0.96);
-      --border: rgba(120, 102, 82, 0.26);
-      --shine: rgba(255, 255, 255, 0.65);
-      --text: #1c1917;
-      --muted: #57534e;
-      --accent: #0f766e;
-      --accent-ok: #15803d;
-      --accent-warn: #b45309;
-      --accent-bad: #b91c1c;
-      --on-accent: #fffdf9;
+      --bg: #faf5ea;
+      --glass: rgba(255, 253, 248, 0.92);
+      --glass-dark: rgba(242, 234, 217, 0.96);
+      --border: rgba(92, 102, 95, 0.24);
+      --shine: rgba(255, 255, 255, 0.78);
+      --text: #242926;
+      --muted: #5c665f;
+      --accent: #2d6a5b;
+      --accent-ok: #2f7a4f;
+      --accent-warn: #a86414;
+      --accent-bad: #a83832;
+      --on-accent: #fffdf8;
     }
 
     body.mode-senior {
@@ -59,10 +60,10 @@
     }
 
     body.mode-senior.circadian-day {
-      --glass: rgba(255, 253, 248, 0.98);
-      --glass-dark: rgba(242, 235, 222, 0.98);
-      --border: rgba(87, 72, 56, 0.48);
-      --muted: #44403c;
+      --glass: rgba(255, 254, 250, 0.98);
+      --glass-dark: rgba(238, 229, 210, 0.98);
+      --border: rgba(45, 106, 91, 0.45);
+      --muted: #3f4842;
     }
 
     * { box-sizing: border-box; }
@@ -156,7 +157,7 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 var(--shine), 0 12px 30px rgba(0, 0, 0, 0.22);
+      box-shadow: inset 0 1px 0 var(--shine), 0 12px 30px rgba(0, 0, 0, 0.14);
       border-radius: 12px;
       padding: 1.25rem;
       margin-bottom: 1rem;
@@ -293,7 +294,7 @@
       border-radius: 10px;
     }
 
-    button:hover, .file-btn:hover { filter: brightness(1.08); }
+    button:hover, .file-btn:hover { filter: brightness(1.06); }
     button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
     button.again { border-color: var(--accent-bad); color: var(--accent-bad); }
     button.hard { border-color: var(--accent-warn); color: var(--accent-warn); }
