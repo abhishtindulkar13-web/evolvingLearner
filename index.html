@@ -412,6 +412,13 @@
       box-shadow: inset 0 1px 0 var(--shine);
     }
 
+    .attempt-diff {
+      margin-top: 0.55rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.92em;
+    }
+
     .explainer {
       margin-top: 0.65rem;
       padding-top: 0.65rem;
@@ -523,6 +530,7 @@
         <div class="section-title" id="editCardTitle">Edit Current Card</div>
         <input type="text" id="editFront" dir="auto" placeholder="Question / Prompt..." />
         <input type="text" id="editBack" class="field-gap" dir="auto" placeholder="Answer..." />
+        <textarea id="editExplanation" class="field-gap" rows="2" dir="auto" placeholder="Custom explanation (why this answer works, key distinctions, or memory hook)..."></textarea>
         <input type="text" id="editTags" class="field-gap" dir="auto" placeholder="Tags (comma-separated)..." />
         <div class="btn-row">
           <button class="primary" id="saveEditCardBtn">Save Changes</button>
@@ -550,6 +558,7 @@
       <div class="section-title" id="newCardTitle">New Card (+ Pic / GIF / Diagram)</div>
       <input type="text" id="newFront" dir="auto" placeholder="Front / Question..." />
       <input type="text" id="newBack" class="field-gap" dir="auto" placeholder="Back / Answer..." />
+      <textarea id="newExplanation" class="field-gap" rows="2" dir="auto" placeholder="Custom explanation (optional — mechanism, nuance, or memory hook)..."></textarea>
       <input type="text" id="newTags" class="field-gap" dir="auto" placeholder="Tags (comma-separated, optional)..." />
 
       <div class="btn-row">
@@ -571,8 +580,8 @@
       <!-- TEXT-TO-CARD MAKER -->
       <div class="drawer">
         <div class="section-title" id="textCardsTitle">Text-to-Card Maker (Paste Lecture / Textbook Text)</div>
-        <input type="text" id="textDeckTag" dir="auto" placeholder="Optional topic/deck tag (e.g. neuro-oncology, cardiology, macroeconomics)..." />
-        <textarea id="noteInput" class="field-gap" rows="4" dir="auto" placeholder="Paste paragraphs, definitions, or bullet notes (e.g. 'Term: Definition', 'X is characterized by...', or 'X leads to Y')..."></textarea>
+        <input type="text" id="textDeckTag" dir="auto" placeholder="Optional topic/deck tag..." />
+        <textarea id="noteInput" class="field-gap" rows="4" dir="auto" placeholder="Paste paragraphs, definitions, or bullet notes (e.g. 'Term: Definition', 'X leads to Y')..."></textarea>
         <div class="btn-row">
           <button class="primary" id="addNoteCardsBtn">Generate Exam Cards From Text</button>
         </div>
@@ -641,6 +650,7 @@
         editCardTitle: "Edit Current Card",
         editFrontPh: "Question / Prompt...",
         editBackPh: "Answer...",
+        editExplanationPh: "Custom explanation (why this answer works, key distinctions, or memory hook)...",
         editTagsPh: "Tags (comma-separated)...",
         saveChanges: "Save Changes",
         cancel: "Cancel",
@@ -653,6 +663,7 @@
         newCardTitle: "New Card (+ Pic / GIF / Diagram)",
         newFrontPh: "Front / Question...",
         newBackPh: "Back / Answer...",
+        newExplanationPh: "Custom explanation (optional — mechanism, nuance, or memory hook)...",
         newTagsPh: "Tags (comma-separated, optional)...",
         addMedia: "+ Pic / GIF",
         toggleDiagram: "+ Diagram (SVG)",
@@ -692,6 +703,7 @@
         editCardTitle: "Editar tarjeta actual",
         editFrontPh: "Pregunta / Enunciado...",
         editBackPh: "Respuesta...",
+        editExplanationPh: "Explicación personalizada (mecanismo, matices o regla mnemotécnica)...",
         editTagsPh: "Etiquetas (separadas por comas)...",
         saveChanges: "Guardar cambios",
         cancel: "Cancelar",
@@ -704,6 +716,7 @@
         newCardTitle: "Nueva tarjeta (+ Imagen / GIF / Diagrama)",
         newFrontPh: "Anverso / Pregunta...",
         newBackPh: "Reverso / Respuesta...",
+        newExplanationPh: "Explicación personalizada (opcional — por qué es correcta o clave del tema)...",
         newTagsPh: "Etiquetas (opcional, separadas por comas)...",
         addMedia: "+ Imagen / GIF",
         toggleDiagram: "+ Diagrama (SVG)",
@@ -743,6 +756,7 @@
         editCardTitle: "Modifier la carte actuelle",
         editFrontPh: "Question / Énoncé...",
         editBackPh: "Réponse...",
+        editExplanationPh: "Explication personnalisée (mécanisme, nuance ou moyen mnémotechnique)...",
         editTagsPh: "Tags (séparés par des virgules)...",
         saveChanges: "Enregistrer",
         cancel: "Annuler",
@@ -755,6 +769,7 @@
         newCardTitle: "Nouvelle carte (+ Image / GIF / Schéma)",
         newFrontPh: "Recto / Question...",
         newBackPh: "Verso / Réponse...",
+        newExplanationPh: "Explication personnalisée (optionnel — repère clé ou logique)...",
         newTagsPh: "Tags (optionnel, séparés par des virgules)...",
         addMedia: "+ Image / GIF",
         toggleDiagram: "+ Schéma (SVG)",
@@ -794,6 +809,7 @@
         editCardTitle: "تعديل البطاقة الحالية",
         editFrontPh: "السؤال / النص...",
         editBackPh: "الإجابة...",
+        editExplanationPh: "شرح مخصص (الآلية أو الفروق الدقيقة أو رابط الحفظ)...",
         editTagsPh: "الوسوم (مفصولة بفاصلة)...",
         saveChanges: "حفظ التعديلات",
         cancel: "إلغاء",
@@ -806,6 +822,7 @@
         newCardTitle: "بطاقة جديدة (+ صورة / GIF / مخطط)",
         newFrontPh: "الوجه الأمامي / السؤال...",
         newBackPh: "الوجه الخلفي / الإجابة...",
+        newExplanationPh: "شرح مخصص (اختياري — توضيح أو فكرة محورية)...",
         newTagsPh: "الوسوم (اختياري، مفصولة بفاصلة)...",
         addMedia: "+ صورة / GIF",
         toggleDiagram: "+ مخطط (SVG)",
@@ -845,6 +862,7 @@
         editCardTitle: "Editar cartão atual",
         editFrontPh: "Pergunta / Enunciado...",
         editBackPh: "Resposta...",
+        editExplanationPh: "Explicação personalizada (mecanismo, distinção ou gancho de memória)...",
         editTagsPh: "Tags (separadas por vírgula)...",
         saveChanges: "Salvar alterações",
         cancel: "Cancelar",
@@ -857,6 +875,7 @@
         newCardTitle: "Novo cartão (+ Imagem / GIF / Diagrama)",
         newFrontPh: "Frente / Pergunta...",
         newBackPh: "Verso / Resposta...",
+        newExplanationPh: "Explicação personalizada (opcional — lógica ou ponto-chave)...",
         newTagsPh: "Tags (opcional, separadas por vírgula)...",
         addMedia: "+ Imagem / GIF",
         toggleDiagram: "+ Diagrama (SVG)",
@@ -896,6 +915,7 @@
         editCardTitle: "Изменить текущую карточку",
         editFrontPh: "Вопрос / Задание...",
         editBackPh: "Ответ...",
+        editExplanationPh: "Своё объяснение (механизм, отличие или ассоциация)...",
         editTagsPh: "Теги (через запятую)...",
         saveChanges: "Сохранить",
         cancel: "Отмена",
@@ -908,6 +928,7 @@
         newCardTitle: "Новая карточка (+ Картинка / GIF / Схема)",
         newFrontPh: "Лицевая сторона / Вопрос...",
         newBackPh: "Обратная сторона / Ответ...",
+        newExplanationPh: "Своё объяснение (необязательно — ключевая логика или подсказка)...",
         newTagsPh: "Теги (необязательно, через запятую)...",
         addMedia: "+ Картинка / GIF",
         toggleDiagram: "+ Схема (SVG)",
@@ -947,6 +968,7 @@
         editCardTitle: "编辑当前卡片",
         editFrontPh: "题面 / 问题...",
         editBackPh: "答案...",
+        editExplanationPh: "自定义解析（机制要点、易混点或记忆钩子）...",
         editTagsPh: "标签（用逗号分隔）...",
         saveChanges: "保存修改",
         cancel: "取消",
@@ -959,6 +981,7 @@
         newCardTitle: "新建卡片（+ 图片 / GIF / 示意图）",
         newFrontPh: "正面 / 问题...",
         newBackPh: "背面 / 答案...",
+        newExplanationPh: "自定义解析（可选 — 补充原理或关键提示）...",
         newTagsPh: "标签（可选，逗号分隔）...",
         addMedia: "+ 图片 / GIF",
         toggleDiagram: "+ 示意图 (SVG)",
@@ -998,6 +1021,7 @@
         editCardTitle: "Aktuelle Karte bearbeiten",
         editFrontPh: "Frage / Aufgabe...",
         editBackPh: "Antwort...",
+        editExplanationPh: "Eigene Erklärung (Mechanismus, Abgrenzung oder Eselsbrücke)...",
         editTagsPh: "Tags (kommagetrennt)...",
         saveChanges: "Änderungen speichern",
         cancel: "Abbrechen",
@@ -1010,6 +1034,7 @@
         newCardTitle: "Neue Karte (+ Bild / GIF / Diagramm)",
         newFrontPh: "Vorderseite / Frage...",
         newBackPh: "Rückseite / Antwort...",
+        newExplanationPh: "Eigene Erklärung (optional — Kernlogik oder Merkhilfe)...",
         newTagsPh: "Tags (kommagetrennt, optional)...",
         addMedia: "+ Bild / GIF",
         toggleDiagram: "+ Diagramm (SVG)",
@@ -1050,6 +1075,7 @@
         id: "c-1",
         prompt: "During a neuron action potential, which ion influx causes rapid depolarization and which efflux drives repolarization?",
         answer: "Na+ influx causes depolarization; K+ efflux (and Na+ channel inactivation) drives repolarization.",
+        explanation: "Voltage-gated Na+ channels open first (Na+ rushes in -> membrane becomes more positive), then close/inactivate as voltage-gated K+ channels open (K+ exits -> membrane resets).",
         synonyms: ["sodium influx potassium efflux", "Na+ in K+ out"],
         tags: ["physiology", "high-yield"],
         diagramSvg: SAMPLE_DIAGRAM,
@@ -1061,6 +1087,7 @@
         id: "c-2",
         prompt: "If consumer demand increases while supply stays unchanged, what happens to equilibrium price and quantity?",
         answer: "Both equilibrium price and equilibrium quantity increase as demand shifts right along supply.",
+        explanation: "A rightward demand shift creates upward price pressure at the old equilibrium; sellers expand quantity along the upward-sloping supply curve until a higher price and higher quantity clear the market.",
         synonyms: ["price and quantity increase", "both rise"],
         tags: ["economics", "high-yield"],
         diagramSvg: "",
@@ -1151,6 +1178,7 @@
           id: "n-" + crypto.randomUUID(),
           prompt: `What defines or distinguishes ${term} in exam questions?`,
           answer: item.detail,
+          explanation: "",
           synonyms: [term],
           tags,
           diagramSvg: "",
@@ -1177,6 +1205,7 @@
           id: "n-" + crypto.randomUUID(),
           prompt: `How is ${subject} defined or characterized?`,
           answer: predicate,
+          explanation: "",
           synonyms: [subject],
           tags,
           diagramSvg: "",
@@ -1200,6 +1229,7 @@
           id: "n-" + crypto.randomUUID(),
           prompt: `What is the key mechanism or target action of ${actor}?`,
           answer: `${actor}: ${action}`,
+          explanation: "",
           synonyms: [actor],
           tags,
           diagramSvg: "",
@@ -1223,6 +1253,7 @@
           id: "n-" + crypto.randomUUID(),
           prompt: `What outcome or shift occurs with ${lowerInitial(cause)}?`,
           answer: effect,
+          explanation: "",
           synonyms: [cause],
           tags,
           diagramSvg: "",
@@ -1245,6 +1276,7 @@
           id: "n-" + crypto.randomUUID(),
           prompt: `What distinction or exception applies to: "${left}"?`,
           answer: stmt,
+          explanation: "",
           synonyms: [left],
           tags,
           diagramSvg: "",
@@ -1266,6 +1298,7 @@
           id: "n-" + crypto.randomUUID(),
           prompt: `Fill in the key term: "${cleanSentence(masked)}"`,
           answer: `${keyTerm} — ${stmt}`,
+          explanation: "",
           synonyms: [keyTerm],
           tags,
           diagramSvg: "",
@@ -1283,6 +1316,7 @@
         id: "n-" + crypto.randomUUID(),
         prompt: `What is the core exam takeaway from this point: "${body.slice(0, 80)}${body.length > 80 ? "..." : ""}"?`,
         answer: stmt,
+        explanation: "",
         synonyms: [],
         tags,
         diagramSvg: "",
@@ -1337,34 +1371,128 @@
       return { score: sim, type: "miss" };
     }
 
+    const STOP_TOKENS = new Set([
+      "the", "and", "for", "with", "from", "into", "onto", "that", "this", "which",
+      "what", "when", "where", "why", "how", "are", "was", "were", "been", "being",
+      "have", "has", "had", "does", "did", "can", "could", "will", "would", "should",
+      "may", "might", "also", "each", "both", "than", "then", "more", "most", "less",
+      "some", "such", "only", "very", "just", "over", "under", "between", "through",
+      "during", "after", "before", "while", "whereas", "unlike", "causes", "cause",
+      "leads", "lead", "results", "result", "increases", "increase", "decreases", "decrease"
+    ]);
+
+    function extractKeyAnchors(card) {
+      const anchors = [];
+      const seen = new Set();
+
+      const addAnchor = (raw) => {
+        const clean = String(raw || "").trim().replace(/^[,;:.()]+|[,;:.()]+$/g, "");
+        const key = norm(clean);
+        if (!key || key.length < 2 || seen.has(key)) return;
+        seen.add(key);
+        anchors.push(clean);
+      };
+
+      for (const syn of (card.synonyms || [])) addAnchor(syn);
+
+      const answerText = String(card.answer || "");
+      const specialMatches = answerText.match(
+        /\b(?:[A-Z]{2,}(?:[+-]|\d+)?|[A-Za-z0-9]+(?:[+-]|-[A-Za-z0-9]+)|\d+(?:\.\d+)?%?)\b/g
+      ) || [];
+      for (const m of specialMatches) addAnchor(m);
+
+      const words = answerText.match(/[\p{L}\p{N}+-]+/gu) || [];
+      for (const w of words) {
+        const nw = norm(w);
+        if (nw.length >= 4 && !STOP_TOKENS.has(nw)) addAnchor(w);
+        if (anchors.length >= 7) break;
+      }
+
+      return anchors.slice(0, 7);
+    }
+
+    function analyzeAttempt(userAttempt, gradeResult, card) {
+      const trimmed = String(userAttempt || "").trim();
+      if (!trimmed || !gradeResult || gradeResult.type === "exact" || gradeResult.type === "flip") {
+        return "";
+      }
+
+      const normAttempt = norm(trimmed);
+      const attemptWords = new Set(normAttempt.split(" ").filter(Boolean));
+      const anchors = extractKeyAnchors(card);
+      const matched = [];
+      const missed = [];
+
+      for (const anchor of anchors) {
+        const na = norm(anchor);
+        if (!na) continue;
+        const hits = normAttempt.includes(na) || na.split(" ").every(part => attemptWords.has(part));
+        if (hits) matched.push(anchor);
+        else missed.push(anchor);
+      }
+
+      const parts = [];
+      if (gradeResult.type === "typo") {
+        parts.push(`Close match (near-exact spelling/phrasing on "${trimmed}")`);
+      } else if (gradeResult.type === "partial") {
+        parts.push(`Partial overlap on "${trimmed}"`);
+      } else {
+        parts.push(`Attempt "${trimmed}" missed core target phrasing`);
+      }
+
+      if (matched.length) parts.push(`matched: ${matched.slice(0, 4).join(", ")}`);
+      if (missed.length) parts.push(`key points to check: ${missed.slice(0, 4).join(", ")}`);
+      return parts.join(" · ") + ".";
+    }
+
+    function buildDerivedExplanation(card, tier, topic) {
+      const answer = String(card.answer || "").trim();
+      const prompt = String(card.prompt || "").trim();
+      const anchors = extractKeyAnchors(card);
+      const anchorSummary = anchors.length ? `Key anchors: ${anchors.slice(0, 4).join(" · ")}.` : "";
+
+      const causeEffect = answer.match(/\b(causes?|leads? to|results? in|triggers?|drives?|increases?|decreases?|inhibits?|activates?|blocks?)\b/i);
+      const definitionCue = answer.match(/\b(is|are|refers? to|means|defined as|characterized by)\b/i) || /:/.test(answer);
+
+      if (tier === "concise") {
+        if (causeEffect) {
+          return `Mechanism hook [${topic}]: focus on the directional link (${causeEffect[1]}) and ${anchorSummary || "the exact endpoint."}`;
+        }
+        if (definitionCue) {
+          return `Core definition [${topic}]: pair the term with its distinguishing feature. ${anchorSummary}`;
+        }
+        return `Exam anchor [${topic}]: recall the central claim directly. ${anchorSummary}`;
+      }
+
+      if (tier === "standard") {
+        const focusLine = prompt
+          ? `Re-read the prompt's exact ask ("${prompt.slice(0, 72)}${prompt.length > 72 ? "..." : ""}") and verify every required element.`
+          : "Verify every required element in the answer.";
+        return `Nuance & contrast [${topic}]: ${focusLine} ${anchorSummary}`;
+      }
+
+      const firstClause = answer.split(/[.;:]/)[0]?.trim();
+      return `Step-by-step breakdown [${topic}]: start with "${firstClause || answer}", connect it to why it happens, and keep ${anchorSummary || "the wording simple."}`;
+    }
+
     function getTier(lapses) {
       if ((lapses || 0) <= 0) return "concise";
       if ((lapses || 0) <= 2) return "standard";
       return "simple";
     }
 
-    function explain(card) {
+    function explain(card, userAttempt = "", gradeResult = null) {
       const lapses = card.lapses || 0;
       const tier = getTier(lapses);
       const topic = (card.tags && card.tags.find(t => t !== "high-yield" && t !== "auto-text")) || "exam topic";
-
-      if (tier === "concise") {
-        return {
-          tier,
-          text: `Exam Pearl [${topic}]: lock in the exact mechanism, trigger, or distinction tested on semester, licensing, and board questions.`
-        };
-      }
-
-      if (tier === "standard") {
-        return {
-          tier,
-          text: `Exam Context [${topic}]: watch closely for lookalike concepts, exceptions, or flipped cause-and-effect directions.`
-        };
-      }
+      const customNote = String(card.explanation || "").trim();
+      const attemptNote = analyzeAttempt(userAttempt, gradeResult, card);
 
       return {
         tier,
-        text: `Plain-language focus [${topic}]: break this down into one cause and one effect first before memorizing extra details.`
+        text: customNote || buildDerivedExplanation(card, tier, topic),
+        isCustom: Boolean(customNote),
+        attemptNote
       };
     }
 
@@ -1384,7 +1512,7 @@
       return c;
     }
 
-    let db = null, cards = [], logs = [], current = null, shownAt = Date.now(), lastType = "reveal";
+    let db = null, cards = [], logs = [], current = null, shownAt = Date.now(), lastType = "reveal", lastAttempt = "";
     let circadianPref = localStorage.getItem("circadian_pref") || "auto";
     let studyMode = localStorage.getItem("study_mode") || "standard";
     let uiLang = localStorage.getItem("ui_lang") || "auto";
@@ -1443,6 +1571,7 @@
       document.getElementById("editCardTitle").textContent = d.editCardTitle;
       document.getElementById("editFront").placeholder = d.editFrontPh;
       document.getElementById("editBack").placeholder = d.editBackPh;
+      document.getElementById("editExplanation").placeholder = d.editExplanationPh;
       document.getElementById("editTags").placeholder = d.editTagsPh;
       document.getElementById("saveEditCardBtn").textContent = d.saveChanges;
       document.getElementById("cancelEditCardBtn").textContent = d.cancel;
@@ -1457,6 +1586,7 @@
       document.getElementById("newCardTitle").textContent = d.newCardTitle;
       document.getElementById("newFront").placeholder = d.newFrontPh;
       document.getElementById("newBack").placeholder = d.newBackPh;
+      document.getElementById("newExplanation").placeholder = d.newExplanationPh;
       document.getElementById("newTags").placeholder = d.newTagsPh;
       document.getElementById("lblAddMedia").textContent = d.addMedia;
       document.getElementById("toggleNewDiagramBtn").textContent = d.toggleDiagram;
@@ -1483,7 +1613,7 @@
 
     function openDb() {
       return new Promise((res, rej) => {
-        const r = indexedDB.open("evolvingLearnerDB", 1);
+        const r = indexedDB.open("evolvingLearnerDB", 2);
         r.onupgradeneeded = (e) => {
           const d = e.target.result;
           if (!d.objectStoreNames.contains("cards")) d.createObjectStore("cards", { keyPath: "id" });
@@ -1573,7 +1703,7 @@
       const out = document.getElementById("searchHits");
       const { dict: d } = getActiveStrings();
       if (!q) { out.innerHTML = ""; return; }
-      const matches = cards.filter(c => norm(c.prompt).includes(q) || norm(c.answer).includes(q) || (c.tags || []).some(t => norm(t).includes(q)));
+      const matches = cards.filter(c => norm(c.prompt).includes(q) || norm(c.answer).includes(q) || norm(c.explanation).includes(q) || (c.tags || []).some(t => norm(t).includes(q)));
       out.innerHTML = matches.map(m =>
         `<div class="hit" dir="auto"><div><strong>${m.prompt}</strong><br/><span style="color:var(--accent);">${m.answer}</span></div><button class="danger" data-del-id="${m.id}">${d.deleteCard}</button></div>`
       ).join("") || `<div class="hit" style="color:var(--muted);">—</div>`;
@@ -1602,6 +1732,7 @@
       if (studyMode !== "kids" && current) document.getElementById("answerInput").focus();
       shownAt = Date.now();
       lastType = "reveal";
+      lastAttempt = "";
 
       if (!current) {
         document.getElementById("cardMeta").innerHTML = "";
@@ -1632,6 +1763,7 @@
       if (!current) return;
       document.getElementById("editFront").value = current.prompt;
       document.getElementById("editBack").value = current.answer;
+      document.getElementById("editExplanation").value = current.explanation || "";
       document.getElementById("editTags").value = (current.tags || []).join(", ");
       document.getElementById("editCardBox").style.display = "block";
     };
@@ -1648,6 +1780,7 @@
         alert("Prompt and answer cannot be empty.");
         return;
       }
+      const explanation = document.getElementById("editExplanation").value.trim();
       const tags = document.getElementById("editTags").value
         .split(",")
         .map(t => t.trim())
@@ -1656,6 +1789,7 @@
         ...current,
         prompt,
         answer,
+        explanation,
         tags: tags.length ? tags : ["custom"]
       });
       cards = await all("cards");
@@ -1665,14 +1799,23 @@
 
     function showFeedback(revealOnly = false) {
       if (!current) return;
+      const attemptText = revealOnly || studyMode === "kids"
+        ? ""
+        : document.getElementById("answerInput").value.trim();
       const res = revealOnly || studyMode === "kids"
         ? { score: 0, type: "flip" }
-        : grade(document.getElementById("answerInput").value, current);
+        : grade(attemptText, current);
+      lastAttempt = attemptText;
       lastType = res.type;
-      const exp = explain(current);
+      const exp = explain(current, attemptText, res);
+      const attemptHtml = exp.attemptNote
+        ? `<div class="attempt-diff" style="color:var(--muted);">${exp.attemptNote}</div>`
+        : "";
+      const sourceBadge = exp.isCustom ? "custom note" : exp.tier;
       document.getElementById("feedbackBox").innerHTML =
         `<div><strong>${current.answer}</strong></div>` +
-        `<div class="explainer"><span class="pill tier-${exp.tier}">${exp.tier}</span> ${exp.text}</div>`;
+        attemptHtml +
+        `<div class="explainer"><span class="pill tier-${exp.tier}">${sourceBadge}</span> ${exp.text}</div>`;
       document.getElementById("answerView").style.display = "none";
       document.getElementById("feedbackView").style.display = "block";
     }
@@ -1761,6 +1904,7 @@
         alert("Enter both a front prompt and an answer.");
         return;
       }
+      const explanation = document.getElementById("newExplanation").value.trim();
       const tags = document.getElementById("newTags").value
         .split(",")
         .map(t => t.trim())
@@ -1771,6 +1915,7 @@
         id: "c-" + crypto.randomUUID(),
         prompt,
         answer,
+        explanation,
         synonyms: [],
         tags: tags.length ? tags : ["custom"],
         diagramSvg: cleanSvg,
@@ -1785,6 +1930,7 @@
 
       document.getElementById("newFront").value = "";
       document.getElementById("newBack").value = "";
+      document.getElementById("newExplanation").value = "";
       document.getElementById("newTags").value = "";
       document.getElementById("newSvgInput").value = "";
       document.getElementById("newDiagramBox").style.display = "none";
@@ -1853,11 +1999,19 @@
         for (const item of (Array.isArray(data) ? data : (data.cards || []))) {
           await put("cards", {
             id: item.id || "c-" + crypto.randomUUID(),
-            prompt: item.prompt, answer: item.answer, synonyms: item.synonyms || [],
-            tags: item.tags || ["imported"], diagramSvg: sanitizeSvg(item.diagramSvg),
-            mediaDataUrl: item.mediaDataUrl || "", mediaName: item.mediaName || "",
-            reps: item.reps || 0, interval: item.interval || 0, ease: item.ease || 2.5,
-            due: item.due || Date.now(), lapses: item.lapses || 0
+            prompt: item.prompt,
+            answer: item.answer,
+            explanation: item.explanation || "",
+            synonyms: item.synonyms || [],
+            tags: item.tags || ["imported"],
+            diagramSvg: sanitizeSvg(item.diagramSvg),
+            mediaDataUrl: item.mediaDataUrl || "",
+            mediaName: item.mediaName || "",
+            reps: item.reps || 0,
+            interval: item.interval || 0,
+            ease: item.ease || 2.5,
+            due: item.due || Date.now(),
+            lapses: item.lapses || 0
           });
         }
         cards = await all("cards");
