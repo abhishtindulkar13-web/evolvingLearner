@@ -10,8 +10,8 @@
     /* Default: Circadian-safe warm night */
     :root {
       --bg: #14110f;
-      --glass: rgba(29, 24, 21, 0.9);
-      --glass-dark: rgba(16, 13, 11, 0.95);
+      --glass: rgba(29, 24, 21, 0.88);
+      --glass-dark: rgba(16, 13, 11, 0.94);
       --border: rgba(230, 161, 92, 0.25);
       --shine: rgba(255, 244, 224, 0.08);
       --text: #efeae2;
@@ -22,7 +22,7 @@
       --accent-bad: #df7a70;
       --on-accent: #18130e;
       --base-fs: 16px;
-      --btn-pad: 0.54rem 0.85rem;
+      --btn-pad: 0.52rem 0.82rem;
       --btn-fs: 0.76rem;
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
         "Noto Sans", "Noto Sans CJK SC", "Noto Sans JP", "Noto Sans KR",
@@ -34,10 +34,10 @@
     /* Daytime: Soothing cream & warm cinnamon */
     body.circadian-day {
       --bg: #faf5ea;
-      --glass: rgba(255, 253, 248, 0.94);
-      --glass-dark: rgba(242, 232, 216, 0.97);
+      --glass: rgba(255, 253, 248, 0.92);
+      --glass-dark: rgba(242, 232, 216, 0.96);
       --border: rgba(140, 74, 39, 0.24);
-      --shine: rgba(255, 255, 255, 0.8);
+      --shine: rgba(255, 255, 255, 0.78);
       --text: #261b14;
       --muted: #6b5648;
       --accent: #8c4a27;
@@ -88,6 +88,20 @@
         to bottom,
         rgba(255, 244, 224, 0.015) 0px,
         rgba(255, 244, 224, 0.015) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+
+    body.circadian-day::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(140, 74, 39, 0.025) 0px,
+        rgba(140, 74, 39, 0.025) 1px,
         transparent 1px,
         transparent 4px
       );
@@ -158,7 +172,7 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 var(--shine), 0 12px 30px rgba(0, 0, 0, 0.12);
+      box-shadow: inset 0 1px 0 var(--shine), 0 12px 30px rgba(0, 0, 0, 0.14);
       border-radius: 12px;
       padding: 1.25rem;
       margin-bottom: 1rem;
@@ -264,7 +278,7 @@
 
     .manage-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 0.75rem;
       margin-top: 0.45rem;
     }
@@ -422,7 +436,7 @@
   </header>
 
   <div class="container">
-    <!-- 1. ACTIVE STUDY CARD -->
+    <!-- STUDY VIEW -->
     <section class="glass-card">
       <div class="meta-row" id="cardMeta"></div>
       <div class="prompt" id="cardPrompt" dir="auto">Loading...</div>
@@ -466,7 +480,7 @@
       </div>
     </section>
 
-    <!-- 2. CREATE NEW CARD (WITH PIC / GIF / SVG DIAGRAM) -->
+    <!-- NEW CARD, HIGH-YIELD GENERATOR, DECK/TOPIC CLEANUP, NOTES & BACKUP -->
     <section class="glass-card">
       <div class="section-title" id="newCardTitle">New Card (+ Pic / GIF / Diagram)</div>
       <input type="text" id="newFront" dir="auto" placeholder="Front / Question..." />
@@ -488,35 +502,24 @@
         <div class="section-title">Diagram SVG Markup for New Card</div>
         <textarea id="newSvgInput" rows="3" placeholder='<svg viewBox="0 0 200 80"><rect x="10" y="15" width="75" height="45" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><text x="47" y="42" fill="currentColor" font-size="11" text-anchor="middle">Part A</text><line x1="85" y1="37" x2="115" y2="37" stroke="currentColor" stroke-width="2"/><rect x="115" y="15" width="75" height="45" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><text x="152" y="42" fill="currentColor" font-size="11" text-anchor="middle">Part B</text></svg>'></textarea>
       </div>
-    </section>
 
-    <!-- 3. HIGH-YIELD CARD GENERATOR -->
-    <section class="glass-card">
-      <div class="section-title" id="highYieldTitle">High-Yield Card Generator</div>
-      <div class="row-2">
-        <input type="text" id="hyTopic" dir="auto" placeholder="Topic (e.g. Osmosis vs Diffusion, Beta-blockers, Laplace Transform, Supply & Demand)..." />
-        <label style="font-family:var(--mono);font-size:0.75rem;color:var(--muted);">
-          Q#
-          <input type="number" id="hyCount" min="1" max="20" value="5" style="width:68px;" />
-        </label>
-      </div>
-      <div class="btn-row">
-        <button class="primary" id="genHighYieldBtn">Generate High-Yield Cards</button>
-      </div>
-      <div id="hyStatus" class="status-note"></div>
-    </section>
-
-    <!-- 4. NOTES, SEARCH, DECK CLEANUP & BACKUP -->
-    <section class="glass-card">
-      <div class="section-title" id="searchLabel">Notes & Search</div>
-      <textarea id="noteInput" rows="2" dir="auto" placeholder="Paste notes (e.g. 'Term: Definition')..."></textarea>
-      <div class="btn-row">
-        <button id="addNoteCardsBtn">Create Cards From Notes</button>
+      <!-- HIGH-YIELD GENERATOR BY TOPIC & NUMBER OF QUESTIONS -->
+      <div class="drawer">
+        <div class="section-title" id="highYieldTitle">High-Yield Card Generator</div>
+        <div class="row-2">
+          <input type="text" id="hyTopic" dir="auto" placeholder="Topic (e.g. Osmosis vs Diffusion, Beta-blockers, Laplace Transform, Supply & Demand)..." />
+          <label style="font-family:var(--mono);font-size:0.75rem;color:var(--muted);">
+            Q#
+            <input type="number" id="hyCount" min="1" max="20" value="5" style="width:68px;" />
+          </label>
+        </div>
+        <div class="btn-row">
+          <button class="primary" id="genHighYieldBtn">Generate High-Yield Cards</button>
+        </div>
+        <div id="hyStatus" class="status-note"></div>
       </div>
 
-      <input type="text" id="searchInput" class="field-gap" dir="auto" placeholder="Search cards or tags..." />
-      <div id="searchHits"></div>
-
+      <!-- DELETE AUTO-GENERATED TOPIC CARDS OR DELETE A DECK -->
       <div class="drawer">
         <div class="section-title">Delete Auto-Created Cards or Deck</div>
         <div class="manage-grid">
@@ -539,261 +542,11 @@
         <div id="manageStatus" class="status-note"></div>
       </div>
 
+      <!-- SEARCH, NOTES & BACKUP -->
       <div class="drawer">
-        <div class="section-title">Backup & Restore</div>
-        <div class="btn-row">
-          <button id="exportBtn">Export JSON</button>
-          <label class="file-btn">
-            Import JSON
-            <input type="file" id="importFile" accept=".json,application/json" hidden />
-          </label>
-          <button id="resetBtn">Reset Deck</button>
-        </div>
-      </div>
-    </section>
-  </div>
+        <div class="section-title" id="searchLabel">Search & Notes</div>
+        <input type="text" id="searchInput" dir="auto" placeholder="Search cards or tags..." />
+        <div id="searchHits"></div>
 
-  <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
-
-    const UI_STRINGS = {
-      en: {
-        title: "evolvingLearner",
-        placeholder: "Type your answer & press Enter...",
-        check: "Check",
-        reveal: "Show Answer",
-        again: "1 · Again",
-        hard: "2 · Hard",
-        good: "3 · Good",
-        easy: "4 · Easy",
-        search: "Search cards or tags...",
-        notePlaceholder: "Paste notes (e.g. 'Term: Definition')..."
-      },
-      de: {
-        title: "evolvingLearner",
-        placeholder: "Antwort eingeben & Enter drücken...",
-        check: "Prüfen",
-        reveal: "Lösung zeigen",
-        again: "1 · Nochmal",
-        hard: "2 · Schwer",
-        good: "3 · Gut",
-        easy: "4 · Leicht",
-        search: "Karten oder Tags suchen...",
-        notePlaceholder: "Notizen einfügen (z. B. 'Begriff: Erklärung')..."
-      },
-      zh: {
-        title: "evolvingLearner",
-        placeholder: "输入答案并按回车...",
-        check: "核对",
-        reveal: "显示答案",
-        again: "1 · 重来",
-        hard: "2 · 困难",
-        good: "3 · 良好",
-        easy: "4 · 简单",
-        search: "搜索卡片或标签...",
-        notePlaceholder: "粘贴笔记（例如“词条：释义”）..."
-      },
-      hi: {
-        title: "evolvingLearner",
-        placeholder: "उत्तर लिखें और Enter दबाएँ...",
-        check: "जाँचें",
-        reveal: "उत्तर देखें",
-        again: "1 · फिर से",
-        hard: "2 · कठिन",
-        good: "3 · अच्छा",
-        easy: "4 · आसान",
-        search: "कार्ड या टैग खोजें...",
-        notePlaceholder: "नोट्स चिपकाएँ (जैसे 'शब्द: अर्थ')..."
-      },
-      ar: {
-        title: "evolvingLearner",
-        placeholder: "اكتب الإجابة واضغط Enter...",
-        check: "تحقق",
-        reveal: "إظهار الإجابة",
-        again: "1 · مرة أخرى",
-        hard: "2 · صعب",
-        good: "3 · جيد",
-        easy: "4 · سهل",
-        search: "ابحث في البطاقات أو الوسوم...",
-        notePlaceholder: "الصق الملاحظات (مثال: 'المصطلح: الشرح')..."
-      }
-    };
-
-    const SAMPLE_DIAGRAM = `<svg viewBox="0 0 220 76"><rect x="8" y="16" width="84" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="50" y="42" fill="currentColor" font-size="11" font-family="monospace" text-anchor="middle">CUE / RECALL</text><line x1="92" y1="38" x2="124" y2="38" stroke="currentColor" stroke-width="2"/><polygon points="124,33 132,38 124,43" fill="currentColor"/><rect x="132" y="16" width="80" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="172" y="42" fill="currentColor" font-size="11" font-family="monospace" text-anchor="middle">SPACED DUE</text></svg>`;
-
-    const SEED_CARDS = [
-      {
-        id: "c-1",
-        prompt: "During a neuron action potential, which ion influx causes rapid depolarization and which efflux drives repolarization?",
-        answer: "Na+ influx causes depolarization; K+ efflux (and Na+ channel inactivation) drives repolarization",
-        synonyms: ["sodium influx potassium efflux", "Na+ in K+ out"],
-        tags: ["physiology", "high-yield"],
-        diagramSvg: SAMPLE_DIAGRAM,
-        mediaDataUrl: "",
-        mediaName: "",
-        reps: 0, interval: 0, ease: 2.5, due: Date.now(), lapses: 0
-      },
-      {
-        id: "c-2",
-        prompt: "If consumer demand increases while supply stays unchanged, what happens to equilibrium price and quantity?",
-        answer: "Both equilibrium price and equilibrium quantity increase (demand curve shifts right along supply)",
-        synonyms: ["price and quantity increase", "both rise"],
-        tags: ["economics", "high-yield"],
-        diagramSvg: "",
-        mediaDataUrl: "",
-        mediaName: "",
-        reps: 0, interval: 0, ease: 2.5, due: Date.now(), lapses: 0
-      }
-    ];
-
-    function sanitizeSvg(raw) {
-      const match = String(raw || "").trim().match(/<svg[\s\S]*<\/svg>/i);
-      if (!match) return "";
-      const doc = new DOMParser().parseFromString(match[0], "image/svg+xml");
-      const svg = doc.querySelector("svg");
-      if (!svg || doc.querySelector("parsererror")) return "";
-      svg.querySelectorAll("script,foreignObject").forEach(el => el.remove());
-      svg.querySelectorAll("*").forEach(el => {
-        for (const attr of Array.from(el.attributes)) {
-          if (/^on/i.test(attr.name) || (/^(href|xlink:href)$/i.test(attr.name) && /^\s*javascript:/i.test(attr.value))) {
-            el.removeAttribute(attr.name);
-          }
-        }
-      });
-      return svg.outerHTML;
-    }
-
-    function norm(s) {
-      return String(s || "")
-        .toLowerCase()
-        .normalize("NFKC")
-        .replace(/\p{M}+/gu, "")
-        .replace(/[^\p{L}\p{N}\s]+/gu, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
-
-    function lev(a, b) {
-      const arrA = Array.from(a);
-      const arrB = Array.from(b);
-      const dp = Array.from({ length: arrA.length + 1 }, (_, i) => [i]);
-      for (let j = 1; j <= arrB.length; j++) dp[0][j] = j;
-      for (let i = 1; i <= arrA.length; i++) {
-        for (let j = 1; j <= arrB.length; j++) {
-          dp[i][j] = arrA[i - 1] === arrB[j - 1]
-            ? dp[i - 1][j - 1]
-            : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
-        }
-      }
-      return dp[arrA.length][arrB.length];
-    }
-
-    function grade(raw, card) {
-      const u = norm(raw);
-      if (!u) return { score: 0, type: "blank" };
-      const targets = [card.answer, ...(card.synonyms || [])].map(norm);
-      let best = Infinity, len = 1;
-      for (const t of targets) {
-        if (u === t) return { score: 1, type: "exact" };
-        const d = lev(u, t);
-        if (d < best) { best = d; len = Math.max(Array.from(t).length, 1); }
-      }
-      const sim = 1 - best / len;
-      if (sim >= 0.82) return { score: sim, type: "typo" };
-      if (sim >= 0.55) return { score: sim, type: "partial" };
-      return { score: sim, type: "miss" };
-    }
-
-    function getTier(lapses) {
-      if ((lapses || 0) <= 0) return "concise";
-      if ((lapses || 0) <= 2) return "standard";
-      return "simple";
-    }
-
-    function explain(card) {
-      const lapses = card.lapses || 0;
-      const tier = getTier(lapses);
-      const topic = (card.tags && card.tags.find(t => t !== "high-yield")) || "exam topic";
-
-      if (tier === "concise") {
-        return {
-          tier,
-          text: `${card.answer} — High-Yield Pearl [${topic}]: lock in the trigger, key discriminator, and direction of change exams test most.`
-        };
-      }
-
-      if (tier === "standard") {
-        return {
-          tier,
-          text: `${card.answer} — for${topic}, watch closely for lookalike terms or flipped cause-and-effect directions.`
-        };
-      }
-
-      return {
-        tier,
-        text: `Plain-language version: ${card.answer}. Think of it like one domino pushing the next—focus first on "${card.answer}" before adding details.`
-      };
-    }
-
-    function schedule(card, q) {
-      const c = { ...card };
-      const sm = { 1: 1, 2: 3, 3: 4, 4: 5 }[q] || 3;
-      if (sm < 3) {
-        c.reps = 0; c.interval = 0; c.lapses = (c.lapses || 0) + 1; c.due = Date.now() + 60000;
-      } else {
-        c.interval = c.reps === 0 ? 1 : c.reps === 1 ? 6 : Math.round(c.interval * c.ease);
-        if (q === 2) c.interval = Math.max(1, Math.round(c.interval * 0.8));
-        if (q === 4) c.interval = Math.round(c.interval * 1.3);
-        c.reps += 1;
-        c.due = Date.now() + c.interval * 86400000;
-      }
-      c.ease = Math.max(1.3, Number((c.ease + (0.1 - (5 - sm) * (0.08 + (5 - sm) * 0.02))).toFixed(2)));
-      return c;
-    }
-
-    function buildHighYieldCards(topic, count) {
-      const t = topic.trim();
-      const n = Math.max(1, Math.min(20, Number(count) || 5));
-      const slug = norm(t).replace(/\s+/g, "-") || "high-yield";
-
-      const vsMatch = t.match(/^(.+?)\s+(?:vs\.?|versus)\s+(.+)$/i);
-      const isBioMed = /\b(artery|vein|nerve|cell|ion|channel|receptor|enzyme|protein|hormone|gene|allele|mitosis|meiosis|osmosis|diffusion|synapse|neuron|heart|kidney|lung|liver|brain|virus|bacteria|antibiotic|drug|blocker|inhibitor|pathology|syndrome|infection|immunity|action potential|membrane)\b/i.test(t);
-      const isQuantStem = /\b(law|equation|formula|integral|derivative|limit|matrix|vector|probability|distribution|equilibrium|elasticity|force|velocity|acceleration|voltage|current|resistance|reaction|algorithm|complexity|tree|graph|sql)\b/i.test(t);
-
-      let bank;
-      if (vsMatch) {
-        const a = vsMatch[1].trim();
-        const b = vsMatch[2].trim();
-        bank = [
-          {
-            prompt: `What is the primary distinguishing feature between ${a} and${b} on an exam?`,
-            answer: `${a} vs.${b} differ primarily in their core mechanism, trigger, or primary site/role.`
-          },
-          {
-            prompt: `A problem describes a scenario that could fit either ${a} or${b}—what single clue points to ${a} instead of${b}?`,
-            answer: `Look for the hallmark cue, rate-limiting step, or condition unique to ${a} rather than${b}.`
-          },
-          {
-            prompt: `If a key process in ${b} is altered, how does its effect compare with altering the analogous process in${a}?`,
-            answer: `Compare the direction and downstream impact in ${b} against${a} under the same perturbation.`
-          },
-          {
-            prompt: `In what situation would you choose or apply ${a} over${b}?`,
-            answer: `Select ${a} when its specific prerequisites, inputs, or target conditions match the problem better than${b}.`
-          },
-          {
-            prompt: `What is the most common mix-up students make when comparing ${a} and${b}?`,
-            answer: `Swapping their roles, directions, or exceptions instead of anchoring each to its defining trigger.`
-          },
-          {
-            prompt: `Do ${a} and${b} ever overlap or act in sequence, and if so, how?`,
-            answer: `Identify where ${a} and${b} interact, precede/follow one another, or remain mutually exclusive.`
-          }
-        ];
-      } else if (isBioMed) {
-        bank = [
-          {
-            prompt: `What is the underlying mechanism of ${t}, and what happens immediately at the cellular or system level?`,
-            answer: `${t} acts through its defining
+        <textarea id="noteInput" class="field-gap" rows="2" dir="auto" placeholder="Paste notes (e.g. 'Term: Definition')..."></textarea>
+        <div class
